@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線上客服 AI 操作說明書</title>
+<style>
+:root {
+  --bg: #131313; --surface: #181818; --raised: #202020; --panel: #1b1b1b; --media: #101010;
+  --border: #303030; --text: #ededed; --text2: #c8c8c8; --muted: #8b8b8b;
+  --accent: #9b87ff; --accent2: #b9adff; --accent-solid: #6045cc;
+  --player: #4ea1ff; --screen: #9aa0a6; --you: #9b87ff; --result: #5cc98a; --warn: #f0b44c; --danger: #ff7a7a;
+  --chip-bg: #262433;
+}
+:root[data-theme="light"] {
+  --bg: #f4f4f5; --surface: #ffffff; --raised: #e4e4e8; --panel: #eeeef0; --media: #e9e9ec;
+  --border: #ceced4; --text: #242428; --text2: #46464d; --muted: #6b6b73;
+  --accent: #6951d8; --accent2: #5941c4; --accent-solid: #6951d8;
+  --player: #1f6fd1; --screen: #5f6368; --you: #6951d8; --result: #1f8a50; --warn: #a8670a; --danger: #c0392b;
+  --chip-bg: #ebe7fb;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif;
+  font-size: 14px; line-height: 1.6;
+}
+a { color: var(--accent2); }
+.wrap { max-width: 1600px; margin: 0 auto; padding: 0 16px 48px; }
+
+
+.topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding: 8px 16px; background: var(--raised); border-bottom: 1px solid var(--border);
+}
+.topbar .brand { font-weight: 700; color: var(--text); text-decoration: none; }
+.stagepick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.stagepick > span { color: var(--muted); }
+.pickbtn, .themebtn, .ctl {
+  font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 3px 12px;
+}
+.pickbtn[aria-pressed="true"] { background: var(--accent-solid); border-color: var(--accent-solid); color: #fff; }
+.themebtn { margin-left: auto; border-radius: 6px; font-size: 12px; color: var(--muted); }
+
+
+h1 { font-size: 26px; margin: 28px 0 6px; }
+.meta { color: var(--muted); font-size: 13px; }
+.box {
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 12px 16px; margin: 14px 0;
+}
+.box h2 { font-size: 16px; margin: 0 0 6px; color: var(--accent2); }
+.box ul { margin: 4px 0; padding-left: 20px; }
+.box.warn { border-color: var(--warn); }
+
+
+.toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 10px 0 8px; }
+.card {
+  display: block; text-decoration: none; color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); padding: 10px 12px; transition: border-color .15s;
+}
+.card:hover { border-color: var(--accent); }
+.card .no { color: var(--accent); font-weight: 700; font-size: 18px; margin-right: 6px; }
+.card .nm { font-weight: 700; }
+.card .when { display: block; color: var(--text2); font-size: 13px; margin: 2px 0 6px; }
+.card.off { opacity: .45; }
+
+
+
+.viewbtn { font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 3px 12px; }
+.viewbtn[aria-pressed="true"] { background: var(--accent-solid); border-color: var(--accent-solid); color: #fff; }
+body[data-view="overview"] .v-stage, body[data-view="stage"] .v-overview { display: none !important; }
+.ol-page { display: block; margin: 2px 0 6px; padding: 5px 8px; border-radius: 6px; color: var(--text); font-weight: 700; text-decoration: none; }
+.ol-page:hover { background: var(--raised); }
+.ol-page.cur { background: var(--chip-bg); color: var(--accent2); }
+
+
+.oltoggle { font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 6px; padding: 3px 10px; }
+.outline {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; width: 236px; display: flex; flex-direction: column;
+  background: var(--surface); border-right: 1px solid var(--border); transform: translateX(-100%); visibility: hidden;
+  transition: transform .2s, visibility .2s;
+}
+body.ol-open .outline { transform: none; visibility: visible; }
+.ol-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--border); font-weight: 700; }
+.ol-close { font: inherit; cursor: pointer; border: 0; background: none; color: var(--muted); border-radius: 6px; width: 28px; height: 28px; }
+.ol-close:hover { background: var(--raised); color: var(--text); }
+.ol-close { font-size: 18px; }
+
+.ol-handle { position: fixed; left: 0; top: 96px; z-index: 30; display: none; padding: 10px 6px; border: 0; border-radius: 0 8px 8px 0;
+  background: var(--accent-solid); color: #fff; font: inherit; font-size: 13px; letter-spacing: 2px; writing-mode: vertical-rl; cursor: pointer;
+  box-shadow: 2px 2px 8px rgba(0,0,0,.3); }
+body:not(.ol-open) .ol-handle { display: block; }
+.ol-handle:hover { filter: brightness(1.15); }
+.ol-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 6px 8px 24px; }
+.ol-grp { margin-top: 4px; }
+.ol-grp > button {
+  display: flex; align-items: center; gap: 4px; width: 100%; font: inherit; font-weight: 700; color: var(--text);
+  background: none; border: 0; border-radius: 6px; padding: 5px 6px; cursor: pointer; text-align: left;
+}
+.ol-grp > button::before { content: "▾"; width: 14px; color: var(--muted); transition: transform .15s; }
+.ol-grp > button[aria-expanded="false"]::before { transform: rotate(-90deg); }
+.ol-grp > button[aria-expanded="false"] + ul { display: none; }
+.ol-grp ul { list-style: none; margin: 0; padding: 0; }
+.ol-grp a { display: block; padding: 4px 8px 4px 24px; border-radius: 6px; color: var(--text2); text-decoration: none; }
+.ol-grp > button:hover, .ol-grp a:hover { background: var(--raised); }
+.ol-grp a .no { color: var(--accent); font-weight: 700; margin-right: 4px; }
+.ol-grp a.cur { background: var(--chip-bg); color: var(--accent2); font-weight: 700; }
+.ol-grp li.off a { opacity: .5; }
+.ol-grp li.off a::after { content: "這個階段沒有"; display: block; font-size: 11px; color: var(--muted); }
+.ol-backdrop { display: none; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.45); }
+@media (min-width: 1400px) {
+  body.ol-open { padding-left: 236px; }
+}
+@media (max-width: 1399.98px) {
+  body.ol-open .ol-backdrop { display: block; }
+  body.ol-open .outline { box-shadow: 4px 0 18px rgba(0,0,0,.35); }
+}
+@media (prefers-reduced-motion: reduce) { .outline { transition: none; } }
+
+
+.totop {
+  position: fixed; right: 20px; bottom: 20px; z-index: 30; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: var(--accent-solid); color: #fff; font: inherit; font-size: 20px; line-height: 1; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,.35); opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .2s, transform .2s, visibility .2s;
+}
+.totop.show { opacity: 1; visibility: visible; transform: none; }
+.totop:hover { filter: brightness(1.15); }
+.totop:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+.chip { display: inline-block; font-style: normal; font-size: 11px; padding: 0 7px; border-radius: 999px; margin-right: 3px;
+  background: var(--chip-bg); color: var(--accent2); border: 1px solid transparent; }
+.chip.dim { background: transparent; color: var(--muted); border-color: var(--border); }
+
+
+.matrix { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 10px; overflow: hidden; font-size: 13px; }
+.matrix th, .matrix td { border: 1px solid var(--border); padding: 7px 10px; vertical-align: top; text-align: left; }
+.matrix thead th { background: var(--raised); text-align: center; }
+.matrix tbody th { background: var(--raised); width: 15em; color: var(--accent2); font-weight: 600; }
+.matrix .cur { background: color-mix(in srgb, var(--accent-solid) 18%, var(--surface)); }
+.matrix thead th.cur { background: var(--accent-solid); color: #fff; }
+.matrix tr.danger td { color: var(--danger); }
+.matrix ul { margin: 2px 0; padding-left: 18px; }
+.src { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+
+.sec { scroll-margin-top: 60px; margin-top: 26px; border: 1px solid var(--border); border-radius: 12px; background: var(--raised); padding: 18px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 12px; }
+.sec-head h2 { margin: 0; font-size: 20px; }
+.sec-head .no { color: var(--accent); margin-right: 4px; }
+.sec-head .top { margin-left: auto; font-size: 12px; color: var(--muted); }
+.block { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 8px; overflow: clip; }
+.divider { display: none; }
+.tl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--bg); min-width: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.tl > div[data-st]:not(.na) { display: contents; }
+.tl > .na { grid-column: 1 / -1; }
+.tl-row { display: block; border-bottom: 1px solid var(--border); min-width: 0; }
+.tl-row:nth-child(odd) { border-right: 1px solid var(--border); }
+.tl-row:nth-last-child(-n+2) { border-bottom: 0; }
+.tl-row > strong { display: block; padding: 10px 14px 0; color: var(--accent); font-weight: 650; }
+.tl-row > div { padding: 4px 14px 12px; min-width: 0; }
+.tl-row p { margin: 0 0 6px; }
+.tl-row p:last-child { margin-bottom: 0; }
+.tl-row ul { margin: 2px 0 6px; padding-left: 18px; }
+.tl-row ul:last-child { margin-bottom: 0; }
+.na { padding: 16px; color: var(--text2); background: var(--bg); }
+.na b { color: var(--text); }
+.media { order: 1; min-width: 0; background: var(--panel); border-bottom: 1px solid var(--border); }
+.tabs { display: flex; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.tab { font: inherit; font-size: 13px; cursor: pointer; border-radius: 999px; padding: 2px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent-solid) 40%, transparent); background: transparent; color: var(--text2); }
+.tab[aria-selected="true"] { background: var(--accent-solid); border-color: transparent; color: #fff; }
+.pane { padding: 14px; background: var(--media); }
+.pane[hidden] { display: none; }
+
+
+kbd { font-family: inherit; font-size: 12.5px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); white-space: nowrap; }
+mark { font-size: 12.5px; padding: 0 5px; border-radius: 3px; }
+mark.red { background: #fde2e2; color: #c0392b; }
+mark.gray { background: #f4f4f5; color: #606266; border: 1px solid #d3d4d6; }
+mark.green { background: #e1f3d8; color: #529b2e; }
+mark.orange { background: #fdf6ec; color: #e6a23c; }
+.quote { display: block; margin: 4px 0; padding: 4px 8px; border-left: 3px solid var(--border); color: var(--text2); font-size: 13px; }
+.adj { display: inline-block; font-size: 11.5px; color: var(--warn); border: 1px solid var(--warn); border-radius: 4px; padding: 0 5px; margin-left: 4px; }
+.dont { color: var(--danger); }
+.s3 { display: block; margin-top: 6px; padding: 4px 8px; border-radius: 4px; background: var(--chip-bg); font-size: 13px; }
+.s3::before { content: "階段3 另外："; font-weight: 700; color: var(--accent2); }
+table.reasons { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 4px 0; }
+table.reasons th, table.reasons td { border: 1px solid var(--border); padding: 3px 6px; text-align: left; vertical-align: top; }
+table.reasons th { color: var(--muted); font-weight: 600; }
+
+
+body[data-stage="1"] [data-st]:not([data-st*="1"]) { display: none !important; }
+body[data-stage="2"] [data-st]:not([data-st*="2"]) { display: none !important; }
+body[data-stage="3"] [data-st]:not([data-st*="3"]) { display: none !important; }
+
+
+.fc-fit { position: relative; overflow: hidden; border-radius: 6px; background: #fff; }
+.fc-fit.na { background: transparent; }
+.fc { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.fc svg { display: block; }
+.fc-t { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 4px 10px;
+  text-align: center; font-size: 13.5px; line-height: 1.35; color: #1f2328; pointer-events: none; }
+.fc-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; font-size: 12px; color: var(--text2); }
+.fc-legend .lg::before { content: ""; display: inline-block; width: 14px; height: 10px; margin-right: 5px; border-radius: 3px; vertical-align: -1px; border: 1px solid; }
+.fc-legend .lg.s::before { background: #fff; border: 2px solid #5b9e3c; border-radius: 6px; }
+.fc-legend .lg.p::before { background: #fff; border: 2px solid #3f72c4; }
+.fc-legend .lg.c::before { background: #fff; border: 2px solid #8c8c8c; }
+.fc-legend .lg.d::before { background: #fff; border: 2px solid #c9a227; transform: rotate(45deg) scale(.8); }
+.fc-legend .lg.e::before { background: #fff; border: 2px solid #c0392b; border-radius: 6px; }
+
+.flow { list-style: none; margin: 0; padding: 0; }
+.flow > li { position: relative; }
+.flow > li + li { margin-top: 20px; }
+.flow > li + li::before { content: ""; position: absolute; top: -17px; left: 50%; width: 2px; height: 11px; margin-left: -1px; background: var(--muted); }
+.flow > li + li::after { content: ""; position: absolute; top: -7px; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--muted); }
+.fn { border: 1px solid var(--border); border-left: 4px solid var(--screen); border-radius: 6px; padding: 6px 10px; background: var(--surface); font-size: 13px; }
+.fn > b { display: inline-block; font-size: 11px; padding: 0 6px; margin-right: 6px; border-radius: 3px; color: #fff; background: var(--screen); }
+.fn.p { border-left-color: var(--player); } .fn.p > b { background: var(--player); }
+.fn.y { border-left-color: var(--you); } .fn.y > b { background: var(--you); }
+.fn.r { border-left-color: var(--result); } .fn.r > b { background: var(--result); }
+.fq { display: table; margin: 0 auto; border: 1px dashed var(--accent); border-radius: 999px; padding: 3px 14px; font-weight: 600; font-size: 13px; background: var(--surface); }
+.fbs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.fl { text-align: center; font-size: 12px; font-weight: 700; color: var(--accent2); margin-bottom: 6px; }
+
+
+.anim .stage-note { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.anim .cap { min-height: 3.2em; margin: 10px 0 8px; font-size: 15.5px; line-height: 1.6; color: var(--text); }
+.anim .ctrls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ctl { border-radius: 6px; font-size: 12.5px; padding: 2px 10px; }
+.ctl:disabled { opacity: .4; cursor: default; }
+.cnt { color: var(--muted); font-size: 12px; margin-left: auto; }
+.anim-na { padding: 24px 12px; color: var(--text2); text-align: center; }
+
+
+.anim .scr { position: relative; overflow: hidden; border-radius: 6px; background: #e9e9ec; }
+.anim .prog { height: 3px; margin: 0 0 8px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.anim .prog i { display: block; width: 0; height: 100%; background: var(--accent); }
+.rs { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; align-items: stretch; background: #e9e9ec;
+  color: #1d2b46; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; font-size: 14px; line-height: 1.5; text-align: left; }
+.rs-btn { display: inline-block; position: relative; padding: 7px 15px; font-size: 12px; line-height: 1; border-radius: 3px; border: 1px solid #dcdfe6;
+  background: #1779da; color: #fff; white-space: nowrap; vertical-align: middle; }
+.rs-btn + .rs-btn { margin-left: 10px; }
+.rs-btn.t-primary { background: #0f3c9e; border-color: #152042; }
+.rs-btn.t-success { background: #67c23a; border-color: #67c23a; }
+.rs-btn.t-danger { background: #f56c6c; border-color: #f56c6c; }
+.rs-btn.t-warning { background: #e6a23c; border-color: #e6a23c; }
+.rs-btn.t-warning.dis { background: #f3d19e; border-color: #f3d19e; }
+.rs-tbtn { display: inline-block; position: relative; padding: 7px 0; font-size: 12px; line-height: 1; color: #152042; }
+.rs-tbtn + .rs-tbtn { margin-left: 10px; }
+
+.rs-dlg { display: flex; flex: none; height: 100%; box-sizing: border-box; border: 1px solid #000; box-shadow: 0 0 5px 1px rgba(0,0,0,.3); background: #eee; }
+
+.rs-ai { width: 384px; flex: none; height: 100%; display: flex; flex-direction: column; box-sizing: border-box; border-right: 1px solid #ccc; background: #fafafa; }
+.rs-ai-top { display: flex; align-items: center; gap: 8px; min-height: 22px; padding: 6px 8px; background: #f2f2f2; border-bottom: 1px solid #eee; }
+.rs-hint { margin-left: 4px; font-size: 12px; color: #999; }
+.rs-hint.k-wait { color: #e6a23c; }
+.rs-hint.k-take { color: #e6a23c; font-weight: bold; }
+.rs-ai-body { flex: 1; min-height: 0; overflow: hidden; padding: 8px; }
+.rs-badge { display: inline-block; margin-bottom: 4px; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: bold; }
+.rs-badge.c-green { background: #f0f9eb; color: #67c23a; }
+.rs-badge.c-orange { background: #fdf6ec; color: #e6a23c; }
+.rs-badge.c-gray { background: #f4f4f5; color: #909399; }
+.rs-draft { font-size: 14px; color: #333; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.rs-empty { font-size: 12px; color: #bbb; white-space: pre-line; }
+.rs-empty.notmine { color: #e6a23c; line-height: 1.7; }
+.rs-queue { margin-top: 10px; }
+.rs-qhint { margin-bottom: 6px; font-size: 12px; color: #909399; }
+.rs-skip { margin-left: 8px; color: #e6a23c; }
+.rs-qi { display: flex; align-items: center; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed #eee; }
+.rs-qi.sel { background: #ecf5ff; border-radius: 3px; }
+.rs-qt { flex: 1; min-width: 0; margin-right: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: #555; }
+.rs-qops { white-space: nowrap; }
+.rs-dot { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; vertical-align: middle; }
+.rs-dot.c-green { background: #67c23a; } .rs-dot.c-orange { background: #e6a23c; } .rs-dot.c-gray { background: #909399; }
+.rs-tag { margin-left: 4px; font-style: normal; font-size: 11px; color: #909399; }
+.rs-tag.applied { color: #67c23a; }
+.rs-tag.fail { color: #f56c6c; }
+.rs-empty.failed { color: #f56c6c; font-size: 13px; }
+.rs-empty.failed .rs-tbtn { margin-left: 4px; }
+.rs-ai-foot { padding: 6px 8px; text-align: center; background: #f2f2f2; border-top: 1px solid #eee; min-height: 30px; }
+
+.rs-right { width: 512px; flex: none; height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
+.rs-head { position: relative; flex: none; padding: 5px 0 5px 100px; background: #fbfbfb; font-size: 15px; line-height: 28px; color: #000; }
+.rs-head .rs-btn { margin-left: 10px; }
+.rs-icon { position: absolute; top: 5px; color: #303133; font-size: 16px; line-height: 28px; }
+.rs-close { position: absolute; top: 11px; right: 7px; width: 16px; height: 16px; background: orangered; color: #eee; font-size: 12px; line-height: 16px; text-align: center; }
+.rs-tabs { flex: 1; min-height: 0; display: flex; background: #fff; border: 1px solid #dcdfe6; }
+.rs-tabcol { width: 140px; flex: none; background: #f2f2f2; border-right: 1px solid #e4e7ed; }
+.rs-tab { position: relative; height: 40px; padding: 0 22px 0 5px; line-height: 40px; font-size: 14px; color: #909399; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs-tab.act { background: #fff; color: #000; }
+.rs-tab .x { position: absolute; right: 8px; top: 0; font-size: 12px; }
+.rs-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rs-more { flex: none; padding: 3px 0; background: #f3f3f3; text-align: center; font-size: 13px; line-height: 20px; color: #686868; }
+.rs-msgs { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; background: #fff; }
+.rs-m { flex: none; width: fit-content; max-width: 90%; margin: 10px 5px 5px; padding: 5px; }
+.rs-m.a { margin-left: auto; text-align: right; }
+.rs-mh { margin-bottom: 5px; }
+.rs-who { font-size: 14px; color: #000; }
+.rs-tm { font-size: 13px; color: grey; }
+.rs-aitag { display: inline-block; margin: 0 6px; padding: 0 6px; border-radius: 2px; background: #7c8cde; color: #fff; font-size: 11px; line-height: 16px; letter-spacing: 1px; vertical-align: middle; }
+.rs-b { width: fit-content; padding: 10px; font-size: 14px; color: #000; text-align: left; word-break: break-word; }
+.rs-b.q { margin-left: 20px; background: #f3f3f3; border-radius: 0 15px 15px 15px; }
+.rs-b.a { margin: 0 10px 0 auto; background: #ebfbe3; border-radius: 15px 0 15px 15px; }
+.rs-b.r { margin: 0 10px 0 auto; background: #eef1fd; border-right: 4px solid #7c8cde; border-radius: 15px 0 15px 15px; }
+.rs-ans { flex: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 5px 0 5px 5px; background: #f3f3f3; }
+.rs-sel { display: inline-flex; align-items: center; justify-content: space-between; width: 180px; height: 28px; box-sizing: border-box; padding: 0 10px 0 15px;
+  border: 1px solid #b1b5be; border-radius: 4px; background: #fff; font-size: 12px; color: #606266; }
+.rs-sel.w250 { width: 250px; }
+.rs-sel i { font-style: normal; color: #9ea3ad; }
+.rs-banner { flex: none; height: 52px; box-sizing: border-box; overflow: hidden; margin: 4px 6px 0; padding: 6px 10px; border-radius: 3px; font-size: 12px; line-height: 1.6; }
+.rs-banner.k-human { background: #fde2e2; color: #c0392b; }
+.rs-banner.k-manual { background: #f4f4f5; color: #606266; }
+.rs-bar { flex: none; display: flex; align-items: center; height: 36px; box-sizing: border-box; padding: 4px 6px; background: #fafafa; overflow: hidden; }
+.rs-bon { margin-right: 6px; font-size: 12px; color: #e6a23c; }
+.rs-bhint { margin-left: 8px; font-size: 12px; color: #909399; white-space: nowrap; }
+.rs-ta { flex: none; height: 84px; box-sizing: border-box; padding: 2px 3px; overflow: hidden; background: #fff; font-size: 14px; color: #000; white-space: pre-wrap; }
+.rs-ta.locked, .rs-ta.st23 { background: #fafafa; }
+.rs-ph { color: #757575; }
+.rs-foot { position: relative; flex: none; padding: 5px 0 5px 5px; background: #f3f3f3; }
+.rs-foot .send { position: absolute; top: 5px; right: 5px; }
+
+.rs-list { position: relative; flex: none; width: 250px; height: 100%; margin-left: 44px; box-sizing: border-box; border: 1px solid #000; background: #3c5a98; }
+.rs-drawer { position: absolute; left: -33px; top: 140px; padding: 16px 6px 15px; border: 1px solid #dcdfe6; border-right: 0; border-radius: 25px 0 0 25px;
+  background: #1779da; color: #fff; font-size: 14px; line-height: 1; letter-spacing: 4px; writing-mode: vertical-rl; }
+.rs-lsearch { position: relative; height: 40px; box-sizing: border-box; padding-left: 30px; border: 1px solid #b1b5be; border-radius: 4px; background: #fff; font-size: 14px; line-height: 38px; color: #9ea3ad; }
+.rs-lsearch svg { position: absolute; left: 9px; top: 12px; }
+.rs-ltable { height: calc(100% - 59px); background: #fff; }
+.rs-row { position: relative; height: 41px; box-sizing: border-box; border-bottom: 1px solid #ebeef5; background: #fff; font-size: 13px; }
+.rs-row.cur { background: #e8e9ec; }
+.rs-self { position: absolute; left: 10px; top: 0; width: 27px; height: 40px; box-sizing: border-box; padding: 10px 0 0 2px; background: orange; color: #fff; }
+.rs-name { position: absolute; left: 53px; top: 3px; color: #000; }
+.rs-gm { position: absolute; right: 15px; bottom: 2px; color: #bbb; }
+.rs-new { position: absolute; right: 30px; top: 2px; color: red; transform: scale(1.4); }
+
+.rs-flag { position: absolute; left: 53px; top: 22px; padding: 0 5px; border-radius: 2px; font-size: 11px; line-height: 16px; }
+.f-human { background: #fde2e2; color: #c0392b; }
+.f-sent { background: #e1f3d8; color: #529b2e; }
+.f-manual { background: #f4f4f5; color: #606266; border: 1px solid #d3d4d6; line-height: 14px; }
+
+.rs-bellnote { position: absolute; left: 16px; top: 46px; padding: 4px 14px; border: 1px solid #e6a23c; border-radius: 16px; background: #fff3cd; color: #8a5a00; font-size: 16px; animation: m-ring .5s ease 3; }
+.rs-dlgbox { position: absolute; top: 50%; width: 420px; transform: translate(-50%, -50%); background: #fff; border-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.rs-dlgbox .hd { position: relative; padding: 20px 20px 10px; font-size: 18px; line-height: 24px; color: #303133; }
+.rs-dlgbox .hd .x { position: absolute; right: 20px; top: 20px; font-size: 16px; color: #909399; }
+.rs-dlgbox .bd { padding: 30px 20px; font-size: 14px; color: #606266; }
+.rs-dlgbox .ft { padding: 10px 20px 20px; text-align: right; }
+.rs-btn.off { background: #fff; border-color: #cfd3da; color: #9ea3ad; }
+
+.rs-notice { position: absolute; z-index: 25; top: 14px; right: 14px; width: 330px; box-sizing: border-box; display: flex; gap: 13px; padding: 14px 26px 14px 13px;
+  border: 1px solid #ebeef5; border-radius: 8px; background: #fff; box-shadow: 0 2px 12px 0 rgba(0,0,0,.18); }
+.rs-nicon { flex: none; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-style: normal; font-weight: 700; font-size: 15px; line-height: 24px; text-align: center; }
+.rs-nicon.warning { background: #e6a23c; }
+.rs-nicon.error { background: #f56c6c; }
+.rs-ntitle { font-size: 16px; font-weight: 700; line-height: 24px; color: #303133; }
+.rs-nmsg { margin-top: 6px; font-size: 14px; line-height: 21px; color: #606266; }
+.rs-nclose { position: absolute; top: 18px; right: 15px; font-size: 14px; color: #909399; }
+
+.rs-home { position: relative; height: 100%; display: flex; flex-direction: column; background: #fff; }
+.rs-hhead { flex: none; height: 40px; padding: 0 16px; background: #1b4a8c; color: #fff; font-size: 20px; font-weight: 700; line-height: 40px; white-space: nowrap; overflow: hidden; }
+.rs-hhead b { color: #ffeb3b; }
+.rs-hhead span { float: right; font-size: 15px; font-weight: normal; }
+.rs-hbody { flex: 1; min-height: 0; display: flex; }
+.rs-hmenu { flex: none; width: 200px; background: #3a87d2; color: #fff; font-size: 13px; overflow: hidden; }
+.rs-hsearch { height: 26px; margin: 2px; padding-left: 12px; border-radius: 3px; background: #fff; color: #c0c4cc; font-size: 13px; line-height: 26px; }
+.rs-hitem { position: relative; height: 36px; padding: 0 10px; line-height: 36px; }
+.rs-hitem i { position: absolute; right: 20px; font-style: normal; font-size: 9px; }
+.rs-hmain { flex: 1; padding-top: 12px; text-align: center; font-size: 12px; color: #303133; }
+.rs-hline { height: 3px; margin: 0 20px 10px; background: #e4e7ed; }
+.rs-hlist { position: absolute; right: 0; bottom: 0; width: 250px; height: 330px; }
+.rs-hlist .rs-list { margin-left: 0; }
+.rs-rdlg { position: absolute; top: 50%; width: 640px; transform: translate(-50%, -50%); background: #fff; border-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.rs-rdlg .hd { position: relative; padding: 16px 20px 6px; font-size: 18px; line-height: 24px; color: #303133; }
+.rs-rdlg .hd .x { position: absolute; right: 20px; top: 16px; font-size: 16px; color: #909399; }
+.rs-rdlg .bd { padding: 10px 20px; font-size: 14px; color: #606266; }
+.rs-rhint { margin-bottom: 10px; font-size: 13px; line-height: 1.5; color: #909399; }
+.rs-rq { margin-bottom: 8px; font-size: 14px; font-weight: bold; color: #303133; }
+.rs-rq span { margin-left: 6px; font-size: 12px; font-weight: normal; color: #e6a23c; }
+.rs-rrow { display: flex; align-items: center; margin-bottom: 6px; }
+.rs-ck { position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; min-width: 130px; height: 28px; box-sizing: border-box; margin-right: 8px; padding: 0 10px;
+  border: 1px solid #dcdfe6; border-radius: 3px; font-size: 12px; color: #606266; }
+.rs-ck i { display: inline-block; width: 12px; height: 12px; box-sizing: border-box; border: 1px solid #b1b5be; border-radius: 2px; background: #fff; font-style: normal; font-size: 10px; line-height: 10px; color: #fff; text-align: center; }
+.rs-ck.on { border-color: #0f3c9e; color: #0f3c9e; }
+.rs-ck.on i { background: #0f3c9e; border-color: #0f3c9e; }
+.rs-rj { font-size: 12px; line-height: 1.4; color: #909399; }
+
+.rs .m-hit { outline: 3px solid #ff2d6f; outline-offset: 2px; box-shadow: 0 0 0 7px rgba(255,45,111,.28); }
+.rs .m-hit::after { content: none; }
+.rs-ptr { position: absolute; z-index: 60; width: 62px; height: 80px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+.rs-ptr.dn { animation: rs-bob-dn 3.2s ease-in-out infinite; }
+.rs-ptr.up { animation: rs-bob-up 3.2s ease-in-out infinite; }
+.rs-ptr.up svg { transform: rotate(180deg); }
+.rs-ptr.rt svg { transform: rotate(-90deg); }
+.rs-ptr.lf svg { transform: rotate(90deg); }
+.rs-ptr.rt { animation: rs-bob-rt 3.2s ease-in-out infinite; }
+.rs-ptr.lf { animation: rs-bob-lf 3.2s ease-in-out infinite; }
+@keyframes rs-bob-rt { 50% { transform: translateX(10px); } }
+@keyframes rs-bob-lf { 50% { transform: translateX(-10px); } }
+@keyframes rs-bob-dn { 50% { transform: translateY(10px); } }
+.rs-ptr path { fill: #ff2d6f; }
+.rs-ptr.look path { fill: #f5a623; }
+.rs-spot { position: absolute; z-index: 40; border-radius: 6px; box-shadow: 0 0 0 4000px rgba(0,0,0,.55); pointer-events: none; }
+.rs-lookbox { position: absolute; z-index: 30; border: 3px dashed #f5a623; border-radius: 6px; box-shadow: 0 0 0 3px rgba(245,166,35,.22); pointer-events: none; }
+.rs-lookno { position: absolute; z-index: 35; width: 28px; height: 28px; border-radius: 50%; background: #f5a623; color: #1b1b1b;
+  font-size: 17px; font-weight: 800; line-height: 28px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.45); pointer-events: none; }
+.rs-seltext { background: #b4d5fe; }
+.rs-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 1px; vertical-align: text-bottom; background: #000; animation: rs-blink 1s step-end infinite; }
+@keyframes rs-blink { 50% { opacity: 0; } }
+.anim .stage-note .lg-look { color: #f5a623; }
+.anim .stage-note .lg-hit { color: #ff5c8a; }
+@keyframes rs-bob-up { 50% { transform: translateY(-10px); } }
+.m-hit { outline: 2px solid #ff3d7f; outline-offset: 2px; animation: m-pulse 1s ease-in-out infinite; }
+.m-hit::after { content: "👆"; position: absolute; right: -8px; bottom: -15px; font-size: 14px; }
+@keyframes m-pulse { 50% { outline-color: rgba(255,61,127,.25); } }
+@keyframes m-ring { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .m-hit, .rs-bellnote, .rs-ptr { animation: none !important; } html { scroll-behavior: auto; } }
+
+
+@media (max-width: 900px) {
+  .tl { grid-template-columns: minmax(0, 1fr); }
+  .tl-row:nth-child(odd) { border-right: 0; }
+  .tl-row:nth-last-child(-n+2) { border-bottom: 1px solid var(--border); }
+  .tl-row:last-child { border-bottom: 0; }
+}
+@media (max-width: 640px) {
+  .tl-row { grid-template-columns: minmax(0, 1fr); }
+  .tl-row > strong { padding-bottom: 0; }
+  .fbs { grid-template-columns: 1fr; }
+  .themebtn { margin-left: 0; }
+}
+</style>
+</head>
+<body data-stage="1" data-view="stage">
+
+<div class="topbar">
+  <button type="button" class="oltoggle" id="oltoggle" aria-controls="outline" aria-expanded="false">☰ 目錄</button>
+  <a class="brand" href="#toc">線上客服 AI 操作說明書</a>
+  <button type="button" class="viewbtn" id="viewbtn" aria-pressed="false">總覽說明</button>
+  <div class="stagepick" role="group" aria-label="選擇階段">
+    <span>我現在是</span>
+    <button type="button" class="pickbtn" data-pick="1" aria-pressed="true">階段1　現行</button>
+    <button type="button" class="pickbtn" data-pick="2" aria-pressed="false">階段2　過渡</button>
+    <button type="button" class="pickbtn" data-pick="3" aria-pressed="false">階段3　全自動</button>
+  </div>
+  <button type="button" class="themebtn" id="themebtn">切換淺色</button>
+</div>
+
+<nav class="outline" id="outline" aria-label="目錄">
+  <div class="ol-head"><span>目錄</span><button type="button" class="ol-close" id="olclose" aria-label="收合目錄" title="收合目錄">«</button></div>
+  <div class="ol-scroll">
+    <a class="ol-page" href="#overview">總覽說明</a>
+    <div class="ol-grp">
+      <button type="button" aria-expanded="true">開始之前</button>
+      <ul>
+        <li><a href="#pick">先選你現在是哪個階段</a></li>
+        <li><a href="#toc">遇到什麼狀況？</a></li>
+      </ul>
+    </div>
+    <div class="ol-grp">
+      <button type="button" aria-expanded="true">九個情境</button>
+      <ul>
+        <li data-stages="123"><a href="#apply"><span class="no">①</span>一般流程</a></li>
+        <li data-stages="123"><a href="#end"><span class="no">②</span>結束對話</a></li>
+        <li data-stages="1"><a href="#takeover"><span class="no">③</span>客服接手</a></li>
+        <li data-stages="123"><a href="#tohuman"><span class="no">④</span>轉人工</a></li>
+        <li data-stages="1"><a href="#delone"><span class="no">⑤</span>刪除單筆草稿</a></li>
+        <li data-stages="1"><a href="#delall"><span class="no">⑥</span>批量刪除草稿</a></li>
+        <li data-stages="23"><a href="#afterai"><span class="no">⑦</span>AI 回話之後再轉人工</a></li>
+        <li data-stages="123"><a href="#merge"><span class="no">⑧</span>連續快打的合併等待</a></li>
+        <li data-stages="123"><a href="#flood"><span class="no">⑨</span>防洗版</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<div class="ol-backdrop" id="olbackdrop"></div>
+<button type="button" class="ol-handle" id="olhandle" aria-label="展開目錄" title="展開目錄">» 目錄</button>
+
+<div class="wrap">
+
+<h1>線上客服 AI 操作說明書</h1>
+<div class="meta">撰寫日期 2026-11-25　·　作品集展示版（去識別化）</div>
+
+<div class="box warn">
+  <ul>
+    <li><b>作品集展示版。</b>這是我替客服寫的操作說明書，原本放在公司內部的共用磁碟。這一版拿掉了內部系統名稱與程式位置；玩家、客服的名字和對話內容本來就是編的。</li>
+    <li>模擬動畫照後台的版型畫：按鈕的文字、顏色、位置和先後順序都跟實際畫面一樣。流程圖是簡化過的示意。</li>
+    <li>寫這份說明書時，階段2、3 還在測試環境，正式環境跑的是階段1。</li>
+  </ul>
+</div>
+
+<div class="v-overview">
+<h2 id="overview" style="margin:26px 0 8px">總覽說明：三個階段差在哪</h2>
+<table class="matrix">
+  <thead>
+    <tr><th></th><th data-col="1">階段1<br><small>現行</small></th><th data-col="2">階段2<br><small>過渡</small></th><th data-col="3">階段3<br><small>全自動</small></th></tr>
+  </thead>
+  <tbody>
+    <tr><th>AI 的回覆怎麼送給玩家</th><td data-col="1">客服審過、按送出才送</td><td data-col="2">AI 直接送，不等人</td><td data-col="3">AI 直接送，不等人</td></tr>
+    <tr><th>客服看得到哪些對話</th><td data-col="1">全部</td><td data-col="2">全部</td><td data-col="3">只有需人工的</td></tr>
+    <tr><th>人站在哪個位置</th><td data-col="1">送出「前」的把關者</td><td data-col="2">送出「後」的審閱者</td><td data-col="3">不逐通看，AI 判斷需要人工時才轉給你</td></tr>
+    <tr><th>轉人工輸入會怎樣</th><td data-col="1">按面板底部的「轉人工輸入」：AI 先不給這通草稿，只有你的畫面看得到</td><td data-col="2">按輸入框上方的「轉人工輸入」（選話術範本也算）：AI 退出這通，不再自動回覆</td><td data-col="3">按輸入框上方的「轉人工輸入」（選話術範本也算）：AI 退出這通，不再自動回覆</td></tr>
+    <tr><th>轉人工輸入之後 AI 什麼時候才會回來</th><td data-col="1">按「交還 AI」就恢復給草稿（AI 本來就不會自己送）</td>
+      <td data-col="2">下列任一情況：<ul><li>按「交還 AI」</li><li>在對話框裡關掉這通（或整個對話框）</li><li>按「結束對話」</li><li>24 小時沒有訊息往來</li></ul>直接關瀏覽器不算。<br>回來後要等玩家下一句才會回。</td>
+      <td data-col="3">下列任一情況：<ul><li>按「交還 AI」</li><li>在對話框裡關掉這通（或整個對話框）</li><li>按「結束對話」</li><li>24 小時沒有訊息往來</li></ul>直接關瀏覽器不算。<br>回來後要等玩家下一句才會回。</td></tr>
+    <tr class="danger"><th>AI 回錯話時能怎麼辦</th><td data-col="1">還沒送出，直接改掉或自己打</td><td data-col="2">已經在玩家手上，只能轉人工輸入善後＋截圖回報</td><td data-col="3">已經在玩家手上，而且沒有人會看到</td></tr>
+    <tr><th>左側草稿清單</th><td data-col="1">有</td><td data-col="2">沒有（AI 已經自己送了）</td><td data-col="3">沒有</td></tr>
+  </tbody>
+</table>
+<div class="src">來源：後台「線上客服階段切換設定」頁的對照表。兩份是同一張表，改一邊就要一起改另一邊。</div>
+</div>
+
+<div class="v-stage">
+<div class="box" id="pick">
+  <h2>先選你現在是哪個階段</h2>
+  <p style="margin:0 0 4px">用最上面那排按鈕選。選了之後，下面每一段都只顯示那個階段的做法。不知道是哪個階段的話，看對話框：</p>
+  <ul>
+    <li>對話框左邊有「AI 建議草稿」面板 → <b>階段1</b></li>
+    <li>沒有那個面板，輸入框上方有 <kbd>轉人工輸入</kbd> → <b>階段2 或 3</b></li>
+    <li>左邊清單只出現 <mark class="red">需人工</mark>、<mark class="gray">人工處理中</mark> 的對話 → <b>階段3</b></li>
+  </ul>
+</div>
+
+<h2 id="toc" style="scroll-margin-top:60px;margin:22px 0 0">遇到什麼狀況？</h2>
+<div class="toc">
+  <a class="card" href="#apply" data-stages="123"><span class="no">①</span><span class="nm">一般流程</span><span class="when"><span data-st="1">套用 AI 草稿：左邊出現草稿，要回玩家</span><span data-st="23">AI 直接回應：玩家發話，AI 自己回</span></span></a>
+  <a class="card" href="#end" data-stages="123"><span class="no">②</span><span class="nm">結束對話</span><span class="when">這通處理完了</span></a>
+  <a class="card" href="#takeover" data-stages="1"><span class="no">③</span><span class="nm">客服接手</span><span class="when">這通是別的客服的，你要接過來</span><i class="chip dim" data-st="23">這個階段沒有</i></a>
+  <a class="card" href="#tohuman" data-stages="123"><span class="no">④</span><span class="nm">轉人工</span><span class="when"><span data-st="1">AI 出問題，草稿出不來</span><span data-st="23">AI 標了「需人工」，或你想自己回</span></span></a>
+  <a class="card" href="#delone" data-stages="1"><span class="no">⑤</span><span class="nm">刪除單筆草稿</span><span class="when">某一則草稿用不到了</span><i class="chip dim" data-st="23">這個階段沒有</i></a>
+  <a class="card" href="#delall" data-stages="1"><span class="no">⑥</span><span class="nm">批量刪除草稿</span><span class="when">草稿堆太多，想一次清掉</span><i class="chip dim" data-st="23">這個階段沒有</i></a>
+  <a class="card" href="#afterai" data-stages="23"><span class="no">⑦</span><span class="nm">AI 回話之後再轉人工</span><span class="when">AI 已經回了玩家，你要補充或更正</span><i class="chip dim" data-st="1">這個階段沒有</i><i class="chip" data-st="3">少見</i></a>
+  <a class="card" href="#merge" data-stages="123"><span class="no">⑧</span><span class="nm">連續快打的合併等待</span><span class="when">玩家把一句話拆成好幾則送</span></a>
+  <a class="card" href="#flood" data-stages="123"><span class="no">⑨</span><span class="nm">防洗版</span><span class="when">玩家情緒上來，短時間內一直連發</span></a>
+</div>
+
+
+
+<section class="sec" id="apply">
+  <div class="sec-head"><h2><span class="no">①</span>一般流程</h2><span><i class="chip" data-st="1">套用 AI 草稿</i><i class="chip" data-st="23">AI 直接回應</i></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="apply"></div><div class="fc-legend"><span class="lg s">玩家</span><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="apply"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div data-st="1">
+      <div class="tl-row"><strong>什麼時候用</strong><div><p>玩家發話後，左邊面板出現 AI 草稿。這是階段1 最常做的事。</p></div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div><ul>
+        <li>玩家一發話，AI 就開始產草稿；還沒好的時候，面板寫「（這則草稿生成中…）」。</li>
+        <li>草稿上方的標記告訴你這則要多小心：<ul>
+          <li><mark class="green">AI 判可直送</mark></li>
+          <li><mark class="orange">需查證後修改送出</mark></li>
+          <li><mark class="gray">AI 無資料依據,此草稿僅為釐清話術</mark>、<mark class="gray">AI 判斷這則不需回覆玩家</mark></li>
+        </ul></li>
+        <li>按 <kbd>套用/修改這則</kbd>：草稿帶進輸入框（框裡原本有字就接在後面），輸入框解鎖，清單上那則標「已套用」。</li>
+        <li>按 <kbd>送出</kbd>：<ul>
+          <li>一字沒改：直接送出。</li>
+          <li>改過字或改用話術：先跳「回報修正原因」，至少勾一類才能按 <kbd>送出修正</kbd>。</li>
+        </ul></li>
+        <li>送出後，那則從清單拿掉，輸入框鎖回去；其他草稿留著。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul>
+        <li>綠色的看過沒問題就直接送；橘色的先查證，再改字送出。</li>
+        <li>「回報修正原因」照實勾，可以複選。按 <kbd>取消</kbd> 就不送，字留在輸入框。</li>
+        <li class="dont">在輸入框按 Enter 會直接送出，改字時小心。</li>
+        <li>不想用草稿、要自己打：按 <kbd>轉人工輸入</kbd>（見 <a href="#tohuman">④</a>）。</li>
+        <li>玩家附了圖片或語音：面板會寫「⚠ 此訊息附有附件(…),AI 未檢視內容,請務必查看附件再回覆」，先看附件再回。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>做完之後 AI 會怎樣</strong><div><p>玩家下一句進來，AI 照常產新的草稿。這個階段 AI 不會自己送。</p></div></div>
+      </div>
+      <div data-st="23">
+      <div class="tl-row"><strong>什麼時候用</strong><div><p>玩家發話後，AI 直接回覆玩家，不等人審。這是階段2／3 最常見的狀況。</p></div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div><ul>
+        <li>玩家一發話，AI 先等 3 秒，看玩家還有沒有要補的（見 <a href="#merge">⑧</a>）；這段時間畫面沒有變化。</li>
+        <li>AI 直接回覆玩家：對話框出現帶 <span style="background:#409eff;color:#fff;border-radius:2px;padding:0 4px;font-size:12px">AI</span> 小標的訊息，<b>不會響提示音</b>。</li>
+        <li data-st="2">清單上這通標 <mark class="green">AI已回</mark>（滑鼠移上去寫「AI 已經回覆玩家,等你看過後按結束對話」）。</li>
+        <li data-st="3">清單只放需人工、人工處理中的對話，AI 回過的<b>不會出現在你的清單上</b>。</li>
+        <li>輸入框一直鎖著；上方的 <kbd>轉人工輸入</kbd> 旁邊寫「按了 AI 就不再自動回這通」。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul>
+        <li data-st="2">看一下 AI 回了什麼。沒問題就 <kbd>結束對話</kbd>（見 <a href="#end">②</a>），或放著。</li>
+        <li data-st="3">不用逐通看，AI 判定要人看的才會出現在你的清單上。</li>
+        <li>AI 回錯了：看 <a href="#afterai">⑦</a>。</li>
+        <li>AI 標了「需人工」，或你想自己回：看 <a href="#tohuman">④</a>。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>做完之後 AI 會怎樣</strong><div><p>玩家下一句進來，AI 照常直接回。</p></div></div>
+      </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="end">
+  <div class="sec-head"><h2><span class="no">②</span>結束對話</h2><span></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="end"></div><div class="fc-legend"><span class="lg s">玩家</span><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="end"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div class="tl-row"><strong>什麼時候用</strong><div><p>這通處理完了。按鈕在輸入框下方：<kbd>結束對話</kbd>。</p></div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div>
+        <ul>
+          <li>先跳出確認：「確定要結束與玩家 X 對話嗎?」</li>
+          <li>按「確認」後：這通結束、<b>不再歸你</b>，記下結束時間和按的人；分頁關掉、從清單移除。</li>
+          <li data-st="1">草稿跟著分頁一起消失。</li>
+          <li data-st="23"><mark class="gray">人工處理中</mark> 一併清掉。AI 如果剛好在產生回覆，發現已結束就不送。</li>
+        </ul>
+      </div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul>
+        <li>處理完再按。</li>
+        <li>跳出「沒有結束成功：左側清單沒有這通對話的資料。請重新整理頁面後再試一次…」時，照它說的重新整理，再按一次。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>做完之後 AI 會怎樣</strong><div>
+        <p data-st="1">玩家之後再發話是新的一段，照常產草稿；這個階段 AI 不會自己送。</p>
+        <div data-st="23"><p>玩家之後再發話，<b>AI 照常自動回</b>。如果你之前按過 <kbd>轉人工輸入</kbd>，結束對話也會讓 AI 回來（見 <a href="#tohuman">④</a>）。</p></div>
+      </div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="takeover">
+  <div class="sec-head"><h2><span class="no">③</span>客服接手</h2><span><i class="chip dim" data-st="23">這個階段沒有</i></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="takeover"></div><div class="fc-legend"><span class="lg s">玩家</span><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="takeover"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div data-st="1">
+      <div class="tl-row"><strong>什麼時候用</strong><div>
+        <div data-st="1"><p><b>這通指派給別的客服</b>時，面板寫著：<span class="quote">此對話目前指派給其他客服,AI 不提供草稿。點上方玩家名稱旁的「接手」即可接下這個對話,之後 AI 才會開始給草稿。</span></p></div>
+      </div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div>
+        <div data-st="1"><ul>
+          <li>按玩家名稱旁的 <kbd>接手</kbd>：這通改歸你，之後 AI 會給你草稿。沒成功會跳出「接手沒有成功…」。</li>
+        </ul></div>
+      </div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div>
+        <div data-st="1"><p>要接下別的客服的對話時才按。接了之後想不用草稿、自己打字，見 <a href="#tohuman">④</a>。</p></div>
+      </div></div>
+      <div class="tl-row"><strong>做完之後 AI 會怎樣</strong><div>
+        <div data-st="1"><p>之後玩家再發話，AI 就會給你草稿。</p></div>
+      </div></div>
+      </div>
+      <div class="na" data-st="23"><b>這個階段沒有「接手」。</b>玩家名稱旁沒有那顆按鈕。想自己回這通，按輸入框上方的 <kbd>轉人工輸入</kbd>，見 <a href="#tohuman">④</a>。</div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="tohuman">
+  <div class="sec-head"><h2><span class="no">④</span>轉人工<span data-st="1">（AI 出問題，你自己打字）</span><span data-st="23">（AI 標需人工，或你想自己回）</span></h2><span></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="tohuman"></div><div class="fc-legend"><span class="lg s">玩家</span><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="tohuman"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div class="tl-row"><strong>怎麼知道遇到了</strong><div>
+        <div data-st="1"><ul>
+          <li><b>右上角跳出燈塔提示</b>（標題「警告」，最後寫著「請改用手動人工輸入」）：AI 壞了，改成人工回。常見的有：<ul>
+            <li>「AI 關機維護中(原因),請改用手動人工輸入」：計畫維護，可能會寫預計幾點恢復。</li>
+            <li>「⚠ AI 異常,請通報 IT…」、「AI 無法使用…請通報 IT…」：要通報 IT。</li>
+          </ul></li>
+          <li>草稿那則標「失敗」，面板寫「這則草稿生成失敗。」，旁邊有 <kbd>重試</kbd>。</li>
+          <li>不想用草稿、要自己打字時也可以用。</li>
+        </ul></div>
+        <div data-st="23"><p><b>AI 判定這則要人看：</b></p><ul>
+          <li>響提示音</li>
+          <li>清單出現 <mark class="red">需人工</mark></li>
+          <li>對話上方紅色橫幅：「⚠ AI 沒有回覆這通,在等人工處理 · 〈原因〉 · 已等待 N 分鐘」。AI 自己判斷的那種，橫幅下面多一行 AI 的備註。</li>
+        </ul>
+        <table class="reasons"><tr><th>橫幅上的原因</th><th>什麼時候發生</th></tr>
+          <tr><td>AI 判斷這題需要人工處理</td><td>AI 自己判斷要人看</td></tr>
+          <tr><td>內容涉及金額／帳務／申訴等,一律轉人工</td><td>玩家訊息有儲值、退款、補償、申訴、檢舉、被盜、凍結等字眼，AI 根本不會去回</td></tr>
+          <tr><td>玩家短時間內連續發話,這則轉由人工處理;…</td><td>洗版，見 <a href="#flood">⑨</a></td></tr>
+          <tr><td>AI 服務暫時不可用,已轉人工</td><td>AI 那邊出問題</td></tr>
+          <tr><td>AI 產生了回覆但送不出去(遊戲端回報失敗),已轉人工</td><td>AI 的回覆沒送成功，或送出後一直沒收到結果（玩家可能收到、也可能沒收到）</td></tr>
+          <tr><td>AI 的判定訊號異常,為安全起見轉人工</td><td>AI 回傳的結果看不懂，保險起見交給人</td></tr>
+        </table>
+        <span class="s3" data-st="3">這是你在階段3 主要會看到的狀態；清單上的對話幾乎都是這種。</span>
+        <p style="margin-top:8px"><b>你自己想回：</b>AI 正在自動回覆時，輸入框鎖著，寫著「請先點上方「轉人工輸入」才能輸入」；輸入框上方是 <kbd>轉人工輸入</kbd> 和一行小字「按了 AI 就不再自動回這通」。兩種情況都是按這顆。</p></div>
+      </div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div>
+        <div data-st="1"><ul>
+          <li>燈塔提示跳出來時，輸入框會暫時解鎖，寫著「AI 維護中,請直接手動輸入後送出」；但 AI 還沒好的話，過一下可能又鎖回去，打到一半的字會送不出去。</li>
+          <li>按面板底部的 <kbd>轉人工輸入</kbd>：面板頂端變成「人工接手中 · AI 暫停產生草稿,送出改記錄」，輸入框解鎖。之後玩家的訊息先不產草稿、累積起來，<kbd>交還 AI (N)</kbd> 括號裡是累積幾則。</li>
+          <li><kbd>轉人工輸入</kbd> 只在<b>你自己的瀏覽器</b>生效，其他客服看不到你在處理。</li>
+        </ul></div>
+        <div data-st="23"><p><b>AI 標需人工時：</b></p><ul>
+          <li><b>只有這一則</b> AI 不回，這通其他的照常。</li>
+          <li><b>玩家那邊什麼都看不到</b>：不會收到「已轉人工」之類的訊息，他只知道還沒人回。</li>
+        </ul><p><b>按了 <kbd>轉人工輸入</kbd> 之後：</b></p><ul>
+          <li>這通改歸你，而且<b>所有客服都看得到有人在處理</b>：清單變 <mark class="gray">人工處理中</mark>，對話上方出現：<span class="quote">✋ 這通由 X 人工處理中,AI 不會自動回覆。要讓 AI 接回去請按「交還 AI」。</span>輸入框解鎖。</li>
+          <li>沒成功會跳出「沒有切到人工輸入…AI 仍可能自動回覆這通」，輸入框<b>不會</b>解鎖。</li>
+          <li>AI 如果剛好在產生回覆，送出前發現有人按了，會整則丟掉不送。</li>
+          <li><b>選話術範本也算按了 <kbd>轉人工輸入</kbd>。</b></li>
+        </ul><span class="s3" data-st="3">按下去之後，這通會留在你的清單上（人工處理中）。</span></div>
+      </div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div>
+        <div data-st="1"><ul>
+          <li>看到燈塔提示，就按 <kbd>轉人工輸入</kbd> 自己回，輸入框才不會被鎖回去。提示寫「請通報 IT」的，要通報 IT。</li>
+          <li>只是單則草稿失敗、沒跳燈塔提示：先按 <kbd>重試</kbd>。</li>
+          <li>回完按 <kbd>交還 AI</kbd>。燈塔提示不會自己消失，看完按右上角的 ✕ 關掉。</li>
+        </ul></div>
+        <div data-st="23"><ul>
+          <li>按 <kbd>轉人工輸入</kbd> 回覆玩家。</li>
+          <li>回完按 <kbd>交還 AI</kbd>，或處理完按 <kbd>結束對話</kbd>。</li>
+          <li class="dont">AI 標了需人工就不要放著不管：它只管那一則，<b>不會讓 AI 停掉這通</b>。</li>
+          <li class="dont">不要只為了看對話就按，也不要只為了看看話術就選範本 —— 兩個都會讓 AI 退出這通。</li>
+        </ul></div>
+      </div></div>
+      <div class="tl-row"><strong>做完之後 AI 會怎樣</strong><div>
+        <div data-st="1"><ul>
+          <li>交還後，接手期間沒回的玩家訊息會合成<b>一則草稿</b>給你。</li>
+          <li>忘了交還的話，24 小時沒有訊息往來會自動交還。</li>
+        </ul></div>
+        <div data-st="23"><p>AI 要在下列任一情況才會回來：</p><ul>
+          <li>按 <kbd>交還 AI</kbd></li>
+          <li>在對話框裡關掉這通（或整個對話框）</li>
+          <li>按 <kbd>結束對話</kbd></li>
+          <li>24 小時沒有訊息往來</li>
+        </ul><p><b>直接關瀏覽器不算。</b>回來之後不會補回你處理期間的訊息，要等玩家下一句才回，那時會連同之前沒回的一起看。這通仍然歸你。</p>
+<ul>
+          <li><mark class="red">需人工</mark> 在有人回覆後消失；AI 後來自己回了也會消失。</li>
+          <li>AI 標了需人工、但沒人按 <kbd>轉人工輸入</kbd>，玩家又發一句：AI 照常處理那一句，而且會連同還沒回的那句一起看。</li>
+        </ul></div>
+      </div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="delone">
+  <div class="sec-head"><h2><span class="no">⑤</span>刪除單筆草稿</h2><span><i class="chip dim" data-st="23">這個階段沒有</i></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="delone"></div><div class="fc-legend"><span class="lg s">玩家</span><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="delone"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div data-st="1">
+      <div class="tl-row"><strong>什麼時候用</strong><div><p>草稿清單裡某一則用不到了（例如玩家自己改口）。</p></div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div><ul>
+        <li><kbd>刪</kbd> 只把那一則從<b>你畫面上</b>的清單拿掉：不會通知 AI，也不影響玩家。</li>
+        <li>刪的是<b>正在更新</b>的那則：玩家下一句會開新的一則。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul>
+        <li>按那一則右邊的 <kbd>刪</kbd>。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>做完之後 AI 會怎樣</strong><div><p>AI 照常替之後的訊息產草稿；這個階段 AI 不會自己送。</p></div></div>
+      </div>
+      <div class="na" data-st="23"><b>這個階段沒有這個動作。</b>沒有草稿清單，AI 已經自己把回覆送出去了。要處理 AI 說過的話，看 <a href="#afterai">⑦</a>。</div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="delall">
+  <div class="sec-head"><h2><span class="no">⑥</span>批量刪除草稿</h2><span><i class="chip dim" data-st="23">這個階段沒有</i></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="delall"></div><div class="fc-legend"><span class="lg s">玩家</span><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="delall"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div data-st="1">
+      <div class="tl-row"><strong>什麼時候用</strong><div><p>草稿堆太多，想一次清掉（例如玩家洗版之後）。按鈕在面板底部：<kbd>清除全部(×N)</kbd>，N 是目前的草稿數。人工接手中不會出現這顆。</p></div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div><ul>
+        <li>整份清單清空，正在更新中的那一批也一起結束。</li>
+        <li>只影響你的畫面：不會通知 AI，也不影響玩家。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul>
+        <li>按 <kbd>清除全部(×N)</kbd>。</li>
+        <li class="dont">按下去<b>不會再問一次</b>，確定不要了再按。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>做完之後 AI 會怎樣</strong><div><p>玩家下一句起，照常產新的草稿；這個階段 AI 不會自己送。</p></div></div>
+      </div>
+      <div class="na" data-st="23"><b>這個階段沒有這個動作。</b>沒有草稿清單，AI 已經自己把回覆送出去了。</div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="afterai">
+  <div class="sec-head"><h2><span class="no">⑦</span>AI 已回話後再轉人工</h2><span><i class="chip dim" data-st="1">這個階段沒有</i><i class="chip" data-st="3">少見</i></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="afterai"></div><div class="fc-legend"><span class="lg s">玩家</span><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="afterai"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div data-st="23">
+      <div class="tl-row"><strong>怎麼知道遇到了</strong><div>
+        <ul>
+          <li>對話框出現帶 <span style="background:#409eff;color:#fff;border-radius:2px;padding:0 4px;font-size:12px">AI</span> 小標的訊息。</li>
+          <li>清單出現 <mark class="green">AI已回</mark>（滑鼠移上去寫「AI 已經回覆玩家,等你看過後按結束對話」）和未讀紅點。</li>
+          <li><b>不會響提示音</b>，要自己去看。</li>
+        </ul>
+        <span class="s3" data-st="3">AI 回過的對話<b>不在你的清單上</b>，你通常不會遇到；要看得自己用搜尋找。</span>
+      </div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div><p>AI 的回覆<b>已經在玩家手上</b>。後台沒有撤回或編輯的功能。</p></div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul>
+        <li><b>AI 回得沒問題</b>：按 <kbd>結束對話</kbd>，或放著。</li>
+        <li><b>AI 回錯了</b>：按 <kbd>轉人工輸入</kbd> 補充或更正，並<b>把 AI 那則截圖回報</b>。AI 那則有小標，截圖分得出來是 AI 回的。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>做完之後 AI 會怎樣</strong><div><p>跟 <a href="#tohuman">④</a> 一樣：按了之後 AI 退出這通，要等你按 <kbd>交還 AI</kbd>、關掉這通、按 <kbd>結束對話</kbd>，或 24 小時沒有訊息往來，AI 才會回來。</p></div></div>
+      </div>
+      <div class="na" data-st="1"><b>這個階段沒有這個情境。</b>AI 不會自己送，所有回覆都是你按送出的。<br>如果之前用過階段2，面板可能會出現「這幾則是先前 AI 自動回覆時留下的紀錄。目前是階段一,AI 不會自己送出。」那是以前留下的紀錄。</div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="merge">
+  <div class="sec-head"><h2><span class="no">⑧</span>連續快打的合併等待</h2><span></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="merge"></div><div class="fc-legend"><span class="lg s">玩家</span><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="merge"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div class="tl-row"><strong>怎麼知道遇到了</strong><div>
+        <div data-st="1"><p>玩家第一句一進來就出現一則草稿，面板頂端寫著：</p><span class="quote">玩家可能還在連續發訊,這則草稿會即時更新…</span><p>玩家每補一句，這則草稿就重新產生一次。</p></div>
+        <div data-st="23"><p>畫面上<b>沒有任何提示</b>。玩家停手大約 3 秒後（再加上 AI 想的時間），AI 才回。</p><span class="s3" data-st="3">AI 正常回覆的對話不在你的清單上，你通常看不到這個過程。</span></div>
+      </div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div>
+        <div data-st="1"><ul>
+          <li>第一句立刻產草稿。<b>3 秒</b><span class="adj">測試環境目前的值，可調整，以設定頁為準</span>內再來的，併進同一則重新產生。</li>
+          <li>玩家停 3 秒、或這一批累計滿 10 秒，這一則就定案；之後的訊息開新的一則（草稿可以同時有好幾則）。</li>
+          <li>3 秒就是設定頁的「合併窗口」，三個階段共用；10 秒是固定的。</li>
+        </ul></div>
+        <div data-st="23"><ul>
+          <li>每則玩家訊息都先等 <b>3 秒</b><span class="adj">測試環境目前的值，可調整，以設定頁為準</span>；等的期間玩家又發了，就改等最新那則。</li>
+          <li>最後由 AI <b>一次回覆全部</b>。被併掉的那幾則不會標需人工。</li>
+        </ul></div>
+      </div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div>
+        <div data-st="1"><ul>
+          <li>等頂端那行提示消失再套用，比較保險。</li>
+          <li>按了 <kbd>套用/修改這則</kbd> 之後，這一批就定住了；玩家再補的，會變成新的一則草稿。</li>
+        </ul></div>
+        <div data-st="23"><ul>
+          <li>不用做任何事。</li>
+          <li class="dont">AI 還沒回不代表出問題，不用急著按 <kbd>轉人工輸入</kbd> —— 一按 AI 就退出這通（見 <a href="#tohuman">④</a>）。</li>
+        </ul></div>
+      </div></div>
+      <div class="tl-row"><strong>做完之後 AI 會怎樣</strong><div>
+        <div data-st="1"><p>草稿只給你參考，這個階段 AI 不會自己送。</p></div>
+        <div data-st="23"><ul>
+          <li>AI 回一則，涵蓋玩家那幾句。</li>
+          <li>玩家如果一直打、每則間隔都不到 3 秒，AI 會一直等；60 秒內超過 10 則，就變成 <a href="#flood">⑨防洗版</a>。</li>
+        </ul></div>
+      </div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="flood">
+  <div class="sec-head"><h2><span class="no">⑨</span>防洗版</h2><span></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="flood"></div><div class="fc-legend"><span class="lg s">玩家</span><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="flood"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div class="tl-row"><strong>怎麼知道遇到了</strong><div>
+        <div data-st="1"><p>玩家情緒上來（例如同一句「一直輸」連發好幾十遍），短時間內一直連發，左邊的草稿出得比平常慢。草稿超過 10 則時，草稿清單上方會出現：</p><span class="quote">玩家洗版,已自動略過較舊的 N 則草稿</span></div>
+        <div data-st="23"><p>玩家情緒上來（例如同一句「一直輸」連發好幾十遍），短時間內一直連發。正常一句一句問問題的玩家通常到不了這個量（那種見 <a href="#merge">⑧</a>）。</p><ul>
+          <li>響一次提示音（只在剛超過的那一則響，之後不會一直響）</li>
+          <li>左邊清單這通出現 <mark class="red">需人工</mark></li>
+          <li>對話上方出現紅色橫幅：<span class="quote">⚠ AI 沒有回覆這通,在等人工處理 · 玩家短時間內連續發話,這則轉由人工處理;玩家速度慢下來後 AI 會自動恢復 · 已等待 N 分鐘</span></li>
+        </ul><span class="s3" data-st="3">這通可能就是因為洗版，才出現在你的清單上。</span></div>
+      </div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div>
+        <div data-st="1"><ul>
+          <li>玩家 <b>60 秒內超過 10 則</b><span class="adj">測試環境目前的值，可調整，以設定頁為準</span>起，這通改成<b>每 15 秒最多產一次草稿</b>，中間的訊息併進最新那則。</li>
+          <li>草稿最多留 10 則，超過就丟最舊的（已套用的、正在更新的那則不會丟）。</li>
+          <li><b>不會轉人工</b>，其他玩家的對話不受影響。</li>
+          <li>10 則就是設定頁的「洗版門檻」，三個階段共用；60 秒、15 秒、草稿上限 10 則是固定的。</li>
+        </ul></div>
+        <div data-st="23"><ul>
+          <li>同一通對話 <b>60 秒內超過 10 則</b><span class="adj">測試環境目前的值，可調整，以設定頁為準</span>：超出的那幾則 AI 不回，改標需人工；沒超出的照常回。</li>
+          <li><b>不會鎖住整通對話。</b>算的是這一通對話的則數。</li>
+        </ul></div>
+      </div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div>
+        <div data-st="1"><p>照常處理。草稿太多可以按 <kbd>清除全部(×N)</kbd> 一次清掉（見 <a href="#delall">⑥</a>）。</p></div>
+        <div data-st="23"><ul>
+          <li>要回玩家：按輸入框上方的 <kbd>轉人工輸入</kbd>，回完<b>記得按 <kbd>交還 AI</kbd></b>，不然 AI 不會再回這通（見 <a href="#tohuman">④</a>）。</li>
+          <li>不想自己回也可以不動：玩家慢下來之後，AI 會自己接著回。</li>
+          <li>沒有「解除洗版」的按鈕，也不需要。</li>
+        </ul></div>
+      </div></div>
+      <div class="tl-row"><strong>做完之後 AI 會怎樣</strong><div>
+        <div data-st="1"><p>玩家 60 秒內降回 10 則以下，草稿就恢復即時產生。這個階段 AI 本來就不會自己送。</p></div>
+        <div data-st="23"><ul>
+          <li>玩家慢下來之後的下一則，<b>AI 自動恢復回覆</b>，不用按任何按鈕。</li>
+          <li>AI 恢復的那一次，會把洗版期間沒回的訊息一起看過再回。</li>
+          <li><mark class="red">需人工</mark> 在有人回覆、或 AI 後來自己回了之後消失。</li>
+          <li>如果你按了 <kbd>轉人工輸入</kbd>，AI 要等你交還才會回來（見 <a href="#tohuman">④</a>）。</li>
+        </ul></div>
+      </div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+</div>
+</div>
+
+<button type="button" class="totop" id="totop" aria-label="回到頂端" title="回到頂端">↑</button>
+
+<script>
+(function() {
+  "use strict";
+  var STAGE = 1;
+  try {
+    var sv = localStorage.getItem("csguide-stage");
+    if (sv === "1" || sv === "2" || sv === "3") STAGE = +sv;
+  } catch (e) {
+  }
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function clone(o) {
+    return o == null ? o : JSON.parse(JSON.stringify(o));
+  }
+  function P(t, who) {
+    return { f: "p", t, who: who || "" };
+  }
+  function AI(t) {
+    return { f: "ai", t };
+  }
+  function CS(t) {
+    return { f: "cs", t };
+  }
+  function Q(t, o) {
+    var q = { t };
+    o = o || {};
+    for (var k in o) q[k] = o[k];
+    return q;
+  }
+  var FC = {
+    apply: {
+      "1": {
+        n: [
+          ["a", "start", 0, 0, "玩家發話"],
+          ["b", "screen", 1, 0, "面板出現草稿和標記（綠／橘／灰）"],
+          ["c", "proc", 2, 0, "看過，按「套用/修改這則」"],
+          ["d", "screen", 3, 0, "草稿帶進輸入框，輸入框解鎖"],
+          ["e", "proc", 4, 0, "需要的話改字，按「送出」"],
+          ["f", "dec", 5, 0, "有改過字嗎？"],
+          ["g", "screen", 5, 1, "跳出「回報修正原因」"],
+          ["h", "proc", 6, 1, "勾原因，按「送出修正」"],
+          ["i", "end", 6, 0, "送出；那則從清單拿掉，輸入框鎖回去"]
+        ],
+        e: [["a", "b"], ["b", "c"], ["c", "d"], ["d", "e"], ["e", "f"], ["f", "g", "是"], ["f", "i", "否"], ["g", "h"], ["h", "i"]]
+      },
+      "23": {
+        n: [
+          ["a", "start", 0, 0, "玩家發話"],
+          ["b", "screen", 1, 0, "畫面沒有變化（AI 先等 3 秒）"],
+          ["c", "dec", 2, 0, "AI 判定要人看嗎？"],
+          ["d", "end", 2, 1, "清單「需人工」，看④"],
+          ["e", "screen", 3, 0, "AI 直接回覆玩家（帶「AI」小標，不響提示音）"],
+          ["f", "dec", 4, 0, "AI 回得對嗎？"],
+          ["g", "end", 4, 1, "回錯了，看⑦"],
+          ["h", "end", 5, 0, "不用動；處理完結束對話（見②）"]
+        ],
+        e: [["a", "b"], ["b", "c"], ["c", "d", "是"], ["c", "e", "否"], ["e", "f"], ["f", "g", "錯"], ["f", "h", "對"]]
+      }
+    },
+    end: {
+      "1": {
+        n: [
+          ["a", "proc", 0, 0, "這通回完了，按「結束對話」"],
+          ["b", "screen", 1, 0, "確認視窗「確定要結束與玩家 X 對話嗎?」"],
+          ["c", "proc", 2, 0, "按「確認」"],
+          ["d", "screen", 3, 0, "這通不再歸你、從清單移除；草稿一起消失"],
+          ["e", "dec", 4, 0, "還開著別的對話嗎？"],
+          ["f", "screen", 5, 0, "對話框關掉，回到後台首頁"],
+          ["g", "screen", 4, 1, "只關掉這一個分頁"],
+          ["h", "end", 6, 0, "玩家之後再發話是新的一段，照常產草稿"]
+        ],
+        e: [["a", "b"], ["b", "c"], ["c", "d"], ["d", "e"], ["e", "g", "是"], ["e", "f", "否"], ["f", "h"], ["g", "h", "", "vh"]]
+      },
+      "23": {
+        n: [
+          ["a", "proc", 0, 0, "這通回完了，按「結束對話」"],
+          ["b", "screen", 1, 0, "確認視窗「確定要結束與玩家 X 對話嗎?」"],
+          ["c", "proc", 2, 0, "按「確認」"],
+          ["d", "screen", 3, 0, "這通不再歸你、從清單移除；「人工處理中」清掉，AI 回來"],
+          ["e", "dec", 4, 0, "還開著別的對話嗎？"],
+          ["f", "screen", 5, 0, "對話框關掉，回到後台首頁"],
+          ["g", "screen", 4, 1, "只關掉這一個分頁"],
+          ["h", "end", 6, 0, "玩家之後再發話，AI 照常自動回"]
+        ],
+        e: [["a", "b"], ["b", "c"], ["c", "d"], ["d", "e"], ["e", "g", "是"], ["e", "f", "否"], ["f", "h"], ["g", "h", "", "vh"]]
+      }
+    },
+    takeover: {
+      "1": {
+        n: [
+          ["a", "screen", 0, 0, "面板寫「此對話目前指派給其他客服…」，玩家名稱旁有「接手」"],
+          ["b", "proc", 1, 0, "按玩家名稱旁的「接手」"],
+          ["c", "dec", 2, 0, "接手成功嗎？"],
+          ["d", "end", 3, 0, "這通改歸你，之後 AI 給你草稿"],
+          ["e", "screen", 2, 1, "跳出「接手沒有成功…」（可能已結束或剛被接走）"]
+        ],
+        e: [["a", "b"], ["b", "c"], ["c", "d", "是"], ["c", "e", "否"]]
+      },
+      na23: "這個階段沒有「接手」。想自己回這通，看④轉人工。"
+    },
+    tohuman: {
+      "1": {
+        n: [
+          ["a", "start", 0, 0, "玩家問了一句"],
+          ["b", "screen", 1, 0, "AI 產草稿失敗（標「失敗」）"],
+          ["c", "dec", 2, 0, "右上角跳出燈塔提示？"],
+          ["d", "proc", 2, 1, "先按「重試」"],
+          ["e", "proc", 3, 0, "按「轉人工輸入」"],
+          ["f", "screen", 4, 0, "面板頂端「人工接手中」，輸入框解鎖"],
+          ["g", "proc", 5, 0, "打字送出"],
+          ["h", "proc", 6, 0, "按「交還 AI (N)」"],
+          ["i", "end", 7, 0, "沒回的訊息合成一則草稿"]
+        ],
+        e: [["a", "b"], ["b", "c"], ["c", "e", "是"], ["c", "d", "否"], ["d", "e", "還是不行", "vh"], ["e", "f"], ["f", "g"], ["g", "h"], ["h", "i"]]
+      },
+      "23": {
+        n: [
+          ["a", "start", 0, 0, "玩家發話"],
+          ["b", "dec", 1, 0, "AI 判定要人看嗎？"],
+          ["c", "screen", 2, 0, "提示音、清單「需人工」、紅色橫幅寫原因"],
+          ["d", "screen", 1, 1, "AI 照常自動回（輸入框鎖著）"],
+          ["e", "dec", 2, 1, "你想自己回嗎？"],
+          ["f", "end", 2, 2, "不用動"],
+          ["g", "proc", 3, 0, "按「轉人工輸入」"],
+          ["h", "screen", 4, 0, "清單「人工處理中」、灰色橫幅、輸入框解鎖；AI 退出這通"],
+          ["i", "proc", 5, 0, "打字送出"],
+          ["j", "proc", 6, 0, "按「交還 AI」（或「結束對話」）"],
+          ["k", "end", 7, 0, "AI 等玩家下一句再回（連同沒回的一起看）"]
+        ],
+        e: [["a", "b"], ["b", "c", "是"], ["b", "d", "否"], ["d", "e"], ["e", "f", "否"], ["e", "g", "是", "vh"], ["c", "g"], ["g", "h"], ["h", "i"], ["i", "j"], ["j", "k"]]
+      }
+    },
+    delone: {
+      "1": {
+        n: [["a", "proc", 0, 0, "在草稿清單找到用不到的那則"], ["b", "proc", 1, 0, "按那一則右邊的「刪」"], ["c", "screen", 2, 0, "那則從清單消失（不通知 AI、不影響玩家）"], ["d", "end", 3, 0, "之後的訊息照常產草稿"]],
+        e: [["a", "b"], ["b", "c"], ["c", "d"]]
+      },
+      na23: "這個階段沒有草稿清單。"
+    },
+    delall: {
+      "1": {
+        n: [["a", "screen", 0, 0, "草稿堆了很多則"], ["b", "proc", 1, 0, "按面板底部的「清除全部(×N)」（不會再問一次）"], ["c", "screen", 2, 0, "草稿清單清空（不通知 AI、不影響玩家）"], ["d", "end", 3, 0, "玩家下一句起照常產新草稿"]],
+        e: [["a", "b"], ["b", "c"], ["c", "d"]]
+      },
+      na23: "這個階段沒有草稿清單。"
+    },
+    afterai: {
+      "23": {
+        n: [
+          ["a", "screen", 0, 0, "AI 回了玩家（帶「AI」小標），清單「AI已回」"],
+          ["b", "dec", 1, 0, "AI 回得對嗎？"],
+          ["c", "end", 1, 1, "不用動，處理完按「結束對話」"],
+          ["d", "proc", 2, 0, "按「轉人工輸入」"],
+          ["e", "proc", 3, 0, "補充或更正"],
+          ["f", "proc", 4, 0, "把 AI 那則截圖回報"],
+          ["g", "end", 5, 0, "按「交還 AI」或「結束對話」"]
+        ],
+        e: [["a", "b"], ["b", "c", "對"], ["b", "d", "錯"], ["d", "e"], ["e", "f"], ["f", "g"]]
+      },
+      na1: "這個階段 AI 不會自己送，沒有這個情境。"
+    },
+    merge: {
+      "1": {
+        n: [
+          ["a", "start", 0, 0, "玩家送出第 1 句"],
+          ["b", "screen", 1, 0, "馬上出現一則草稿，頂端寫「玩家可能還在連續發訊…」"],
+          ["c", "dec", 2, 0, "3 秒內又補一句？"],
+          ["d", "screen", 2, 1, "併進同一則，草稿重新產生"],
+          ["e", "screen", 3, 0, "這則定案，頂端提示消失（一批累計滿 10 秒也會定案）"],
+          ["f", "proc", 4, 0, "按「套用/修改這則」，改字送出"]
+        ],
+        e: [["a", "b"], ["b", "c"], ["c", "d", "是"], ["d", "c", "再等 3 秒", "up"], ["c", "e", "否"], ["e", "f"]]
+      },
+      "23": {
+        n: [
+          ["a", "start", 0, 0, "玩家送出第 1 句"],
+          ["b", "screen", 1, 0, "畫面沒有變化（AI 先等 3 秒）"],
+          ["c", "dec", 2, 0, "3 秒內又補一句？"],
+          ["d", "screen", 2, 1, "改等最新這則"],
+          ["e", "end", 3, 0, "AI 回一則，涵蓋這幾句（被併掉的不標需人工）"]
+        ],
+        e: [["a", "b"], ["b", "c"], ["c", "d", "是"], ["d", "c", "再等 3 秒", "up"], ["c", "e", "否"]]
+      }
+    },
+    flood: {
+      "1": {
+        n: [
+          ["a", "start", 0, 0, "玩家情緒上來，60 秒內連發超過 10 則"],
+          ["b", "screen", 1, 0, "草稿改成每 15 秒最多產一次"],
+          ["c", "dec", 2, 0, "草稿超過 10 則？"],
+          ["d", "screen", 2, 1, "丟最舊的，上方寫「已自動略過較舊的 N 則草稿」"],
+          ["e", "proc", 3, 0, "照常挑一則套用，或按「清除全部」"],
+          ["f", "start", 4, 0, "玩家氣消、慢下來（60 秒內 10 則以下）"],
+          ["g", "end", 5, 0, "草稿恢復即時產生"]
+        ],
+        e: [["a", "b"], ["b", "c"], ["c", "d", "是"], ["c", "e", "否"], ["d", "e", "", "vh"], ["e", "f"], ["f", "g"]]
+      },
+      "23": {
+        n: [
+          ["a", "start", 0, 0, "玩家情緒上來，60 秒內連發超過 10 則"],
+          ["b", "screen", 1, 0, "響一次提示音、清單「需人工」、紅色橫幅；超過的那幾則 AI 不回"],
+          ["c", "dec", 2, 0, "要不要自己回？"],
+          ["d", "proc", 3, 0, "按「轉人工輸入」"],
+          ["e", "proc", 4, 0, "打字送出"],
+          ["f", "proc", 5, 0, "按「交還 AI」"],
+          ["g", "end", 6, 0, "AI 等玩家下一句再回"],
+          ["h", "start", 2, 1, "玩家氣消、慢下來，再發一句"],
+          ["i", "end", 3, 1, "AI 自動恢復回覆（連同沒回的一起看），紅標消失"]
+        ],
+        e: [["a", "b"], ["b", "c"], ["c", "d", "要"], ["c", "h", "先不動"], ["d", "e"], ["e", "f"], ["f", "g"], ["h", "i"]]
+      }
+    }
+  };
+  var FC_CW = 250, FC_CH = 124, FC_BW = 210, FC_BH = 80, FC_DW = 220, FC_DH = 104, FC_PAD = 22;
+  var FC_STYLE = {
+    start: ["#ffffff", "#5b9e3c", 10],
+    proc: ["#ffffff", "#3f72c4", 4],
+    screen: ["#ffffff", "#8c8c8c", 4],
+    dec: ["#ffffff", "#c9a227", 0],
+    end: ["#ffffff", "#c0392b", 10]
+  };
+  function fcHtml(def) {
+    var N = {}, maxR = 0, maxC = 0;
+    def.n.forEach(function(x) {
+      var o = { id: x[0], type: x[1], r: x[2], c: x[3], text: x[4] }, d = o.type === "dec";
+      o.cx = FC_PAD + o.c * FC_CW + FC_CW / 2;
+      o.cy = FC_PAD + o.r * FC_CH + FC_CH / 2;
+      o.w = d ? FC_DW : FC_BW;
+      o.h = d ? FC_DH : FC_BH;
+      N[o.id] = o;
+      maxR = Math.max(maxR, o.r);
+      maxC = Math.max(maxC, o.c);
+    });
+    var W = FC_PAD * 2 + (maxC + 1) * FC_CW, H = FC_PAD * 2 + (maxR + 1) * FC_CH;
+    function pt(n, side) {
+      if (side === "t") return [n.cx, n.cy - n.h / 2];
+      if (side === "b") return [n.cx, n.cy + n.h / 2];
+      if (side === "l") return [n.cx - n.w / 2, n.cy];
+      return [n.cx + n.w / 2, n.cy];
+    }
+    function route(a, b, r) {
+      if (r === "up") {
+        var y = b.cy - b.h / 2 - 16;
+        return [pt(a, "t"), [a.cx, y], [b.cx, y], pt(b, "t")];
+      }
+      if (a.c === b.c) return b.r > a.r ? [pt(a, "b"), pt(b, "t")] : [pt(a, "t"), pt(b, "b")];
+      if (a.r === b.r) return b.c > a.c ? [pt(a, "r"), pt(b, "l")] : [pt(a, "l"), pt(b, "r")];
+      if (r === "vh" || a.type !== "dec") return [pt(a, "b"), [a.cx, b.cy], pt(b, b.c > a.c ? "l" : "r")];
+      var sd = b.c > a.c ? "r" : "l";
+      return [pt(a, sd), [b.cx, a.cy], pt(b, "t")];
+    }
+    var g = ['<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">'];
+    var labels = [];
+    def.e.forEach(function(x) {
+      var a = N[x[0]], b = N[x[1]], ps = route(a, b, x[3]);
+      g.push('<polyline points="' + ps.map(function(q) {
+        return q.join(",");
+      }).join(" ") + '" fill="none" stroke="#333" stroke-width="1.6"/>');
+      var e1 = ps[ps.length - 1], e0 = ps[ps.length - 2], dx = e1[0] - e0[0], dy = e1[1] - e0[1], len = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / len, uy = dy / len;
+      g.push('<polygon class="fc-arrow" points="' + [[e1[0], e1[1]], [e1[0] - ux * 10 - uy * 5, e1[1] - uy * 10 + ux * 5], [e1[0] - ux * 10 + uy * 5, e1[1] - uy * 10 - ux * 5]].map(function(q) {
+        return q.join(",");
+      }).join(" ") + '" fill="#333"/>');
+      if (x[2]) {
+        var p0 = ps[0], p1 = ps[1], horiz = p0[1] === p1[1];
+        var lx = horiz ? p0[0] + (p1[0] > p0[0] ? 8 : -8) : p0[0] + 8, ly = horiz ? p0[1] - 7 : p1[1] < p0[1] ? p0[1] - 8 : p0[1] + 18;
+        labels.push('<text x="' + lx + '" y="' + ly + '" font-size="13" font-weight="700" fill="#333" text-anchor="' + (horiz && p1[0] < p0[0] ? "end" : "start") + '" paint-order="stroke" stroke="#fff" stroke-width="4">' + esc(x[2]) + "</text>");
+      }
+    });
+    var t = [];
+    def.n.forEach(function(x) {
+      var o = N[x[0]], st = FC_STYLE[o.type];
+      if (o.type === "dec") {
+        g.push('<polygon class="fc-node" points="' + [[o.cx, o.cy - o.h / 2], [o.cx + o.w / 2, o.cy], [o.cx, o.cy + o.h / 2], [o.cx - o.w / 2, o.cy]].map(function(q) {
+          return q.join(",");
+        }).join(" ") + '" fill="' + st[0] + '" stroke="' + st[1] + '" stroke-width="2"/>');
+        t.push('<div class="fc-t" style="left:' + (o.cx - o.w * 0.33) + "px;top:" + (o.cy - o.h / 2) + "px;width:" + o.w * 0.66 + "px;height:" + o.h + 'px;font-weight:700">' + esc(o.text) + "</div>");
+      } else {
+        g.push('<rect class="fc-node" x="' + (o.cx - o.w / 2) + '" y="' + (o.cy - o.h / 2) + '" width="' + o.w + '" height="' + o.h + '" rx="' + st[2] + '" fill="' + st[0] + '" stroke="' + st[1] + '" stroke-width="2"/>');
+        t.push('<div class="fc-t" style="left:' + (o.cx - o.w / 2) + "px;top:" + (o.cy - o.h / 2) + "px;width:" + o.w + "px;height:" + o.h + 'px">' + esc(o.text) + "</div>");
+      }
+    });
+    return '<div class="fc" style="width:' + W + "px;height:" + H + 'px">' + g.join("") + labels.join("") + "</svg>" + t.join("") + "</div>";
+  }
+  function fitFc(box) {
+    var fc = box.firstElementChild;
+    if (!fc || !fc.classList.contains("fc")) {
+      box.style.height = "";
+      return;
+    }
+    var w = box.clientWidth;
+    if (!w) return;
+    var k = Math.min(1, w / fc.offsetWidth);
+    fc.style.transform = "scale(" + k + ")";
+    fc.style.left = Math.max(0, Math.floor((w - fc.offsetWidth * k) / 2)) + "px";
+    box.style.height = Math.ceil(fc.offsetHeight * k) + "px";
+  }
+  function renderFlows() {
+    var grp = STAGE === 1 ? "1" : "23";
+    Array.prototype.forEach.call(document.querySelectorAll(".fc-fit"), function(box) {
+      var f = FC[box.getAttribute("data-fc")] || {}, def = f[grp], legend = box.nextElementSibling;
+      if (def) {
+        box.classList.remove("na");
+        box.innerHTML = fcHtml(def);
+        if (legend) legend.style.display = "";
+        fitFc(box);
+      } else {
+        box.classList.add("na");
+        box.innerHTML = '<div class="anim-na">' + esc(f["na" + grp] || "這個階段沒有這個情境。") + "</div>";
+        box.style.height = "";
+        if (legend) legend.style.display = "none";
+      }
+    });
+  }
+  var NAME = { A: "阿福來了#2731", B: "小魚兒#5508", C: "夜貓子#3390" };
+  var GM = { me: "線上客服#8801", other: "線上客服#8802" };
+  var LF = String.fromCharCode(10);
+  var T = {
+    FLOOD: "⚠ AI 沒有回覆這通,在等人工處理 · 玩家短時間內連續發話,這則轉由人工處理;玩家速度慢下來後 AI 會自動恢復 · 已等待 不到 1 分鐘",
+    KEYWORD: "⚠ AI 沒有回覆這通,在等人工處理 · 內容涉及金額／帳務／申訴等,一律轉人工 · 已等待 不到 1 分鐘",
+    MANUAL: "✋ 這通由 " + GM.me + " 人工處理中,AI 不會自動回覆。要讓 AI 接回去請按「交還 AI」。",
+    NOTMINE: "此對話目前指派給其他客服,AI 不提供草稿。" + LF + "點上方玩家名稱旁的「接手」即可接下這個對話,之後 AI 才會開始給草稿。",
+    BURST: "玩家可能還在連續發訊,這則草稿會即時更新…",
+    TAKE1: "人工接手中 · AI 暫停產生草稿,送出改記錄",
+    ENDQ: "確定要結束與玩家 " + NAME.A + " 對話嗎?",
+    PH1: "請先點左側「套用/修改這則」或「轉人工輸入」才能輸入",
+    PH23: "請先點上方「轉人工輸入」才能輸入",
+    PHDOWN: "AI 維護中,請直接手動輸入後送出",
+    NODRAFT: "（目前沒有 AI 草稿）",
+    LOADING: "（這則草稿生成中…）"
+  };
+  var NOTICE_MAINT = { type: "warning", title: "警告", msg: "AI 關機維護中,請改用手動人工輸入" };
+  var ROW_B = { n: "B", gm: "me", flag: "", dot: false };
+  var ROW_C = { n: "C", gm: "other", flag: "", dot: false };
+  function base() {
+    return {
+      list: [{ n: "A", gm: "me", flag: "", dot: false }, clone(ROW_B), clone(ROW_C)],
+      tabs: ["A"],
+      title: "A",
+      takeBtn: false,
+      msgs: [],
+      banner: null,
+      bar: "off",
+      input: { lock: true, t: "" },
+      ptop: { t: "AI 建議草稿", k: "" },
+      back: null,
+      pbody: { empty: T.NODRAFT },
+      queue: [],
+      skipped: 0,
+      pfoot: ["manual"],
+      hit: null,
+      bell: false,
+      confirm: null,
+      reason: null,
+      home: false,
+      notice: null,
+      down: false
+    };
+  }
+  var TEN = [Q("一直輸"), Q("一直輸"), Q("一直輸"), Q("一直輸"), Q("一直輸"), Q("一直輸"), Q("一直輸"), Q("一直輸"), Q("一直輸"), Q("一直輸 一直輸", { tag: "生成中" })];
+  var D_OK = "您好，背包畫面右上角有「整理」按鈕，按一下就會自動排好喔。";
+  var D_BAD = "您好，可以到商城購買「背包擴充券」增加格數喔。";
+  var D_TOPUP = "您好，這裡是線上客服，麻煩提供儲值的時間和訂單編號，我們馬上幫您查詢。";
+  var D_SELF = "您好，背包滿了可以先按背包畫面右上角的「整理」，或把用不到的道具賣掉、丟掉，就能空出格子喔。";
+  var D_FIX = "您好，整理完還是滿的話，可以把用不到的道具賣掉或丟掉，就能空出格子喔。";
+  var ANIM = {
+    apply: {
+      "1": {
+        init: { msgs: [P("背包滿了要怎麼整理")], ptop: { t: "AI 草稿 ×1", k: "wait" }, queue: [Q("背包滿了要怎麼整理", { tag: "生成中", sel: true })], pbody: { empty: T.LOADING }, pfoot: ["manual", "clear"] },
+        steps: [
+          { cap: "玩家問了一句。AI 馬上開始產草稿，面板先寫「這則草稿生成中」。" },
+          { cap: "草稿好了。上方的標記是綠色「AI 判可直送」，下面是草稿內容。", s: { ptop: { t: "AI 草稿 ×1", k: "wait" }, queue: [Q("背包滿了要怎麼整理", { dot: "green", sel: true })], pbody: { badge: { c: "green", t: "AI 判可直送" }, draft: D_OK }, pfoot: ["apply", "manual", "clear"] } },
+          { cap: "看過沒問題，按「套用/修改這則」。", hit: "apply" },
+          { look: ["input", "queue"], cap: "草稿帶進輸入框，輸入框解鎖；清單上這則標「已套用」。", s: { input: { lock: false, t: D_OK }, queue: [Q("背包滿了要怎麼整理", { dot: "green", sel: true, tag: "已套用" })] } },
+          { cap: "一字沒改，按「送出」。", hit: "send" },
+          { cap: "直接送出。這則從清單拿掉，輸入框鎖回去。", add: [CS(D_OK)], s: { input: { lock: true, t: "" }, ptop: { t: "AI 建議草稿", k: "" }, queue: [], pbody: { empty: T.NODRAFT }, pfoot: ["manual"] } },
+          { cap: "玩家又問一句。這次草稿是橘色「需查證後修改送出」。", add: [P("整理完還是滿的怎麼辦")], s: { ptop: { t: "AI 草稿 ×1", k: "wait" }, queue: [Q("整理完還是滿的怎麼辦", { dot: "orange", sel: true })], pbody: { badge: { c: "orange", t: "需查證後修改送出" }, draft: D_BAD }, pfoot: ["apply", "manual", "clear"] } },
+          { cap: "查證後發現商城沒有這個道具，這則要改。一樣先按「套用/修改這則」。", hit: "apply" },
+          { look: ["input", "queue"], cap: "草稿帶進輸入框，輸入框解鎖；清單上這則標「已套用」。", s: { input: { lock: false, t: D_BAD }, queue: [Q("整理完還是滿的怎麼辦", { dot: "orange", sel: true, tag: "已套用" })] } },
+          { cap: "把錯的內容刪掉，打上正確的內容。", s: { input: { lock: false, t: D_FIX } }, type: { from: D_BAD, to: D_FIX } },
+          { cap: "改好了，按「送出」。", hit: "send" },
+          { cap: "改過字，送出前會先跳「回報修正原因」。還沒勾之前，「送出修正」按不下去。", s: { reason: { picked: [] } } },
+          { cap: "勾最符合的原因，可以複選。這則是講錯了內容，勾「資訊錯誤」。", s: { reason: { picked: ["fact"] } }, hit: "r-fact" },
+          { cap: "按「送出修正」。", hit: "reasonok" },
+          { cap: "送出。這則從清單拿掉，輸入框鎖回去。", add: [CS(D_FIX)], s: { reason: null, input: { lock: true, t: "" }, ptop: { t: "AI 建議草稿", k: "" }, queue: [], pbody: { empty: T.NODRAFT }, pfoot: ["manual"] } }
+        ]
+      },
+      "23": {
+        init: {},
+        steps: [
+          { cap: "玩家問了一句。AI 先等 3 秒，看玩家還有沒有要補的（見⑧）。這段時間畫面沒有變化。", add: [P("背包滿了要怎麼整理")] },
+          { look: ["m1", "row-A"], look3: ["m1"], cap: "AI 直接回覆玩家，不用等人審。這則帶「AI」小標；清單上這通標「AI已回」，不會響提示音。", cap3: "AI 直接回覆玩家，不用等人審。這則帶「AI」小標，不會響提示音。（階段3 的清單只放需人工、人工處理中的對話，所以清單上看不到這位玩家。）", add: [AI(D_OK)], row: { "A": { flag: "sent" } } },
+          { look: ["bar", "input"], cap: "輸入框一直鎖著，你不用動手。想自己回這通，才用上方的「轉人工輸入」（見④）。" },
+          { cap: "玩家又問一句，AI 一樣先等 3 秒，再直接回。", add: [P("整理完還是滿的怎麼辦"), AI(D_FIX)] },
+          { look: ["row-A"], look3: ["list"], cap: "AI 回得沒問題：結束對話（見②）或放著都可以。AI 回錯了看⑦；AI 標「需人工」看④。", cap3: "階段3 不用逐通看：AI 回得了的對話不會出現在你的清單上，AI 判定要人看的才會（見④）。" }
+        ]
+      }
+    },
+    flood: {
+      "23": {
+        init: { msgs: [P("又輸光了"), AI("我們理解您的心情，遊戲結果都是系統隨機產生的，祝您下一局好運！")], list: [{ n: "A", gm: "me", flag: "sent", dot: false }, clone(ROW_B), clone(ROW_C)] },
+        steps: [
+          { cap: "玩家輸了在抱怨，AI 照常回覆。輸入框平常是鎖住的。", cap3: "玩家輸了在抱怨，AI 照常回覆。（階段3 的清單只放需人工、人工處理中的對話，所以這時清單上看不到這位玩家。）" },
+          { cap: "玩家情緒上來，開始連發。60 秒內還沒超過 10 則之前，AI 都照常處理（幾則連在一起的會合成一次回）。", add: [P("一直輸"), P("一直輸"), AI("我們理解您的心情，遊戲結果都是系統隨機產生的，祝您下一局好運！"), P("一直輸"), P("一直輸"), P("一直輸"), P("一直輸"), P("一直輸"), P("一直輸"), P("一直輸")] },
+          { look: ["bell", "row-A", "banner"], cap: "60 秒內超過 10 則的那一則：響一次提示音，清單出現紅色「需人工」，對話上方出現紅色橫幅。", cap3: "60 秒內超過 10 則的那一則：響一次提示音，這通出現在你的清單上（紅色「需人工」），對話上方出現紅色橫幅。", bell: true, add: [P("一直輸")], row: { "A": { flag: "human" } }, s: { banner: { k: "human", t: T.FLOOD } } },
+          { cap: "玩家繼續連發。超過的那幾則 AI 都不回，提示音不會再響。", add: [P("一直輸"), P("一直輸")] },
+          { cap: "不用按任何按鈕解除。玩家氣消、慢下來之後，再發一句……", add: [P("好啦 我要怎麼查每一局的結果")] },
+          { cap: "……AI 自動恢復回覆，而且會把剛才沒回的那幾則一起看過再回。紅色標記和橫幅消失。", cap3: "……AI 自動恢復回覆，而且會把剛才沒回的那幾則一起看過再回。紅色標記和橫幅消失，這通也從你的清單上離開。", add: [AI("我們理解您的心情。想確認哪一局的結果，告訴我大概的時間，我幫您查詢。")], row: { "A": { flag: "sent" } }, s: { banner: null } }
+        ]
+      },
+      "1": {
+        init: { msgs: [P("又輸光了")], ptop: { t: "AI 草稿 ×1", k: "wait" }, queue: [Q("又輸光了", { dot: "green", sel: true })], pbody: { badge: { c: "green", t: "AI 判可直送" }, draft: "我們理解您的心情，遊戲結果都是系統隨機產生的，祝您下一局好運！" }, pfoot: ["apply", "manual", "clear"] },
+        steps: [
+          { cap: "玩家輸了在抱怨，左邊面板出現一則 AI 草稿。" },
+          { cap: "玩家情緒上來，開始連發。60 秒內超過 10 則起，這通改成每 15 秒最多產一次草稿，中間的訊息併進最新那則。", add: [P("一直輸"), P("一直輸"), P("一直輸"), P("一直輸"), P("一直輸"), P("一直輸"), P("一直輸"), P("一直輸"), P("一直輸"), P("一直輸")], s: { ptop: { t: "AI 草稿 ×4", k: "wait" }, queue: [Q("又輸光了", { dot: "green", sel: true }), Q("這遊戲是不是有問題"), Q("一直輸 一直輸 一直輸 一直輸 一直輸"), Q("一直輸 一直輸 一直輸 一直輸", { tag: "生成中" })] } },
+          { look: ["skip", "queue"], cap: "草稿最多留 10 則。超過就丟最舊的，清單上方會寫「已自動略過較舊的 N 則草稿」。已套用的、正在更新的那則不會被丟。", s: { ptop: { t: "AI 草稿 ×10", k: "wait" }, queue: TEN, skipped: 3, pbody: { empty: "（點下方任一則的「檢視」以顯示草稿）" } } },
+          { cap: "這個階段不會轉人工，AI 也不會自己回。照常挑一則套用；或按「清除全部(×10)」整份清掉（見⑥）。", hit: "clear" },
+          { cap: "按了「清除全部」，草稿清單清空。", s: { ptop: { t: "AI 建議草稿", k: "" }, queue: [], skipped: 0, pbody: { empty: T.NODRAFT }, pfoot: ["manual"] } },
+          { cap: "玩家氣消、慢下來（60 秒內 10 則以下）之後，草稿恢復即時產生。", add: [P("好啦 我要怎麼查每一局的結果")], s: { ptop: { t: "AI 草稿 ×1", k: "wait" }, queue: [Q("好啦 我要怎麼查每一局的結果", { tag: "生成中", sel: true })], pbody: { empty: T.LOADING }, pfoot: ["manual", "clear"] } }
+        ]
+      }
+    },
+    merge: {
+      "23": {
+        init: {},
+        steps: [
+          { cap: "玩家要問一件事，把一句話拆成好幾則送。第 1 則進來。", add: [P("我要問")] },
+          { cap: "AI 先等 3 秒，看玩家還有沒有要補的。畫面上不會有任何提示。" },
+          { cap: "3 秒內又來一則：改等最新這則。", add: [P("昨天那個活動")] },
+          { cap: "再補一則，一樣改等最新這則。", add: [P("獎勵怎麼還沒拿到")] },
+          { cap: "玩家停手約 3 秒後（加上 AI 想的時間），AI 一次回覆，涵蓋這三句。前面兩則不會被標「需人工」。", cap3: "玩家停手約 3 秒後，AI 一次回覆，涵蓋這三句。AI 正常回覆的對話不會出現在你的清單上。", add: [AI("您好，想確認一下是哪一個活動、獎勵是什麼呢？我幫您查詢。")], row: { "A": { flag: "sent" } } }
+        ]
+      },
+      "1": {
+        init: {},
+        steps: [
+          { look: ["m0", "ptop"], cap: "玩家第 1 句一進來，AI 馬上產一則草稿，面板頂端出現「玩家可能還在連續發訊…」。這行字只在等待合併的那 3 秒出現，玩家一停就換回「AI 草稿 ×N」。", add: [P("我要問")], s: { ptop: { t: T.BURST, k: "" }, queue: [Q("我要問", { tag: "生成中", sel: true })], pbody: { empty: T.LOADING }, pfoot: ["manual", "clear"] } },
+          { cap: "3 秒內玩家又補一句：併進同一則草稿，重新產生。", add: [P("昨天那個活動")], s: { queue: [Q("我要問 昨天那個活動", { tag: "生成中", sel: true })] } },
+          { cap: "再補一句，一樣併進來。", add: [P("獎勵怎麼還沒拿到")], s: { queue: [Q("我要問 昨天那個活動 獎勵怎麼還沒拿到", { tag: "生成中", sel: true })] } },
+          { look: ["pbody", "ptop"], cap: "玩家停 3 秒（或這一批累計滿 10 秒），這則就定案，頂端的提示消失。等到這時再套用比較保險。", s: { ptop: { t: "AI 草稿 ×1", k: "wait" }, queue: [Q("我要問 昨天那個活動 獎勵怎麼還沒拿到", { dot: "orange", sel: true })], pbody: { badge: { c: "orange", t: "需查證後修改送出" }, draft: "您好，想確認一下是哪一個活動、獎勵是什麼呢？我幫您查詢。" }, pfoot: ["apply", "manual", "clear"] } },
+          { cap: "按「套用/修改這則」。", hit: "apply" },
+          { look: ["input", "queue"], cap: "草稿帶進輸入框，輸入框解鎖，可以改字再送出。", s: { input: { lock: false, t: "您好，想確認一下是哪一個活動、獎勵是什麼呢？我幫您查詢。" }, queue: [Q("我要問 昨天那個活動 獎勵怎麼還沒拿到", { dot: "orange", sel: true, tag: "已套用" })] } },
+          { cap: "玩家這時再補，會變成新的一則草稿，不會改到你套用的那則。", add: [P("是簽到活動")], s: { ptop: { t: T.BURST, k: "" }, queue: [Q("我要問 昨天那個活動 獎勵怎麼還沒拿到", { dot: "orange", sel: true, tag: "已套用" }), Q("是簽到活動", { tag: "生成中" })] } }
+        ]
+      }
+    },
+    takeover: {
+      "1": {
+        init: { msgs: [P("請問背包滿了怎麼辦")], list: [{ n: "A", gm: "other", flag: "", dot: false }, clone(ROW_B), clone(ROW_C)], takeBtn: true, pbody: { empty: T.NOTMINE, notMine: true } },
+        steps: [
+          { look: ["pbody", "title"], cap: "這通目前指派給別的客服（線上客服#8802）。面板寫著 AI 不提供草稿；玩家名稱旁有「接手」。" },
+          { cap: "按玩家名稱旁的「接手」。", hit: "take" },
+          { look: ["pbody"], cap: "這通改歸你，玩家名稱旁的「接手」不見了。", row: { "A": { gm: "me" } }, s: { takeBtn: false, pbody: { empty: T.NODRAFT } } },
+          { cap: "玩家再發一句，AI 開始給你草稿。", add: [P("我背包真的滿了")], s: { ptop: { t: "AI 草稿 ×1", k: "wait" }, queue: [Q("我背包真的滿了", { tag: "生成中", sel: true })], pbody: { empty: T.LOADING }, pfoot: ["manual", "clear"] } }
+        ]
+      },
+      na23: "這個階段沒有「接手」。想自己回這通，按輸入框上方的「轉人工輸入」，看④。"
+    },
+    tohuman: {
+      "23": {
+        init: {},
+        steps: [
+          { cap: "玩家問了一件跟儲值有關的事。", add: [P("我儲值的點數沒有到")] },
+          { cap: "內容涉及儲值，AI 不回、標需人工：響提示音，清單出現紅色「需人工」，對話上方紅色橫幅寫著原因和已等待多久。玩家那邊什麼都看不到。", cap3: "內容涉及儲值，AI 不回、標需人工：響提示音，這通出現在你的清單上（紅色「需人工」），對話上方紅色橫幅寫著原因和已等待多久。玩家那邊什麼都看不到。", bell: true, row: { "A": { flag: "human" } }, s: { banner: { k: "human", t: T.KEYWORD } } },
+          { cap: "按輸入框上方的「轉人工輸入」。AI 沒標需人工、你自己想回的時候，也是按這顆。", hit: "manual" },
+          { look: ["row-A", "banner", "input"], cap: "AI 退出這通：清單變灰色「人工處理中」，對話上方出現灰色橫幅，輸入框解鎖。所有客服都看得到。", row: { "A": { flag: "manual" } }, s: { bar: "on", banner: { k: "manual", t: T.MANUAL }, input: { lock: false, t: "" } } },
+          { cap: "打字回覆玩家。", s: { input: { lock: false, t: D_TOPUP } }, type: { from: "", to: D_TOPUP } },
+          { cap: "按「送出」。", hit: "send" },
+          { look: ["m1", "m2"], cap: "送出了。這段期間玩家再發訊息，AI 都不會回。", add: [CS(D_TOPUP), P("好 我找一下")], s: { input: { lock: false, t: "" } } },
+          { cap: "處理完按「交還 AI」（或按「結束對話」，見②）。", hit: "back" },
+          { cap: "AI 回來了，但不會馬上補回剛才的訊息；要等玩家下一句才接著回，那時會連同之前沒回的一起看。這通仍然歸你。", cap3: "AI 回來了，但不會馬上補回剛才的訊息；要等玩家下一句才接著回，那時會連同之前沒回的一起看。這通從你的清單上離開。", row: { "A": { flag: "" } }, s: { bar: "off", banner: null, input: { lock: true, t: "" } } }
+        ]
+      },
+      "1": {
+        init: { msgs: [P("請問背包滿了怎麼辦")], ptop: { t: "AI 草稿 ×1", k: "wait" }, queue: [Q("請問背包滿了怎麼辦", { tag: "生成中", sel: true })], pbody: { empty: T.LOADING }, pfoot: ["manual", "clear"] },
+        steps: [
+          { cap: "玩家問了一句，AI 開始產草稿。" },
+          { look: ["notice", "pbody"], cap: "AI 壞了：右上角跳出燈塔提示，最後寫著「請改用手動人工輸入」；這則草稿也標「失敗」。", s: { notice: NOTICE_MAINT, down: true, queue: [Q("請問背包滿了怎麼辦", { tag: "失敗", sel: true })], pbody: { failed: true } } },
+          { look: ["input"], cap: "輸入框這時會暫時解鎖，寫著「AI 維護中,請直接手動輸入後送出」。但 AI 還沒好的話，過一下可能又鎖回去。" },
+          { cap: "所以看到燈塔提示，就按面板底部的「轉人工輸入」，改成人工回。", hit: "manual" },
+          { cap: "面板頂端變成「人工接手中」，旁邊出現「交還 AI」，輸入框會一直開著。這個狀態只在你自己的瀏覽器，其他客服看不到。", s: { ptop: { t: T.TAKE1, k: "take" }, back: 0, pfoot: [], input: { lock: false, t: "" } } },
+          { cap: "自己打字回覆玩家。", s: { input: { lock: false, t: D_SELF } }, type: { from: "", to: D_SELF } },
+          { cap: "按「送出」。", hit: "send" },
+          { look: ["m1", "m3", "ptop"], cap: "送出了。接手期間玩家再發的訊息不產草稿，先累積起來；「交還 AI」括號裡是累積幾則。", add: [CS(D_SELF), P("好"), P("謝謝")], s: { back: 2, input: { lock: false, t: "" } } },
+          { cap: "回完按「交還 AI」。燈塔提示不會自己消失，看完按右上角的 ✕ 關掉。", hit: "back" },
+          { look: ["queue"], cap: "交還後，接手期間沒回的玩家訊息合成一則草稿給你。", s: { notice: null, down: false, ptop: { t: "AI 草稿 ×2", k: "wait" }, back: null, queue: [Q("請問背包滿了怎麼辦", { tag: "失敗" }), Q("好 謝謝", { tag: "生成中", sel: true })], pbody: { empty: T.LOADING }, pfoot: ["manual", "clear"], input: { lock: true, t: "" } } }
+        ]
+      }
+    },
+    delone: {
+      "1": {
+        init: { msgs: [P("我要問簽到活動"), P("算了，我想問背包滿了怎麼辦")], ptop: { t: "AI 草稿 ×2", k: "wait" }, queue: [Q("我要問簽到活動", { dot: "green" }), Q("算了，我想問背包滿了怎麼辦", { dot: "green", sel: true })], pbody: { badge: { c: "green", t: "AI 判可直送" }, draft: "您好，背包滿了可以先整理，或丟掉用不到的道具。" }, pfoot: ["apply", "manual", "clear"] },
+        steps: [
+          { look: ["queue"], cap: "草稿清單有兩則。第 1 則玩家已經改口，用不到了。" },
+          { cap: "按第 1 則右邊的「刪」。", hit: "del0" },
+          { cap: "那則從清單消失。只影響你的畫面：不會通知 AI，也不影響玩家。", s: { ptop: { t: "AI 草稿 ×1", k: "wait" }, queue: [Q("算了，我想問背包滿了怎麼辦", { dot: "green", sel: true })] } }
+        ]
+      },
+      na23: "這個階段沒有草稿清單，所以沒有這個動作。"
+    },
+    delall: {
+      "1": {
+        init: { msgs: [P("在嗎"), P("???"), P("快點"), P("人呢"), P("回我"), P("喂")], ptop: { t: "AI 草稿 ×6", k: "wait" }, queue: [Q("在嗎"), Q("???"), Q("快點"), Q("人呢"), Q("回我"), Q("喂", { tag: "生成中" })], pbody: { empty: "（點下方任一則的「檢視」以顯示草稿）" }, pfoot: ["manual", "clear"] },
+        steps: [
+          { look: ["queue"], cap: "玩家洗版之後，草稿堆了很多則。" },
+          { cap: "按面板底部的「清除全部(×6)」。按下去不會再問一次。", hit: "clear" },
+          { cap: "整份清單清空，正在更新中的那一批也一起結束。只影響你的畫面：不會通知 AI，也不影響玩家。", s: { ptop: { t: "AI 建議草稿", k: "" }, queue: [], pbody: { empty: T.NODRAFT }, pfoot: ["manual"] } },
+          { cap: "玩家下一句起，照常產新的草稿。", add: [P("我要問簽到活動")], s: { ptop: { t: "AI 草稿 ×1", k: "wait" }, queue: [Q("我要問簽到活動", { tag: "生成中", sel: true })], pbody: { empty: T.LOADING }, pfoot: ["manual", "clear"] } }
+        ]
+      },
+      na23: "這個階段沒有草稿清單，所以沒有這個動作。"
+    },
+    end: {
+      "23": {
+        init: { msgs: [P("請問背包滿了怎麼辦"), CS("您好，背包畫面右上角有「整理」按鈕，按一下就會自動排好喔。"), P("好 我知道了 謝謝"), CS("不客氣，有其他問題隨時再找我們喔！")], list: [{ n: "A", gm: "me", flag: "manual", dot: false }, clone(ROW_B), clone(ROW_C)], tabs: ["A"], bar: "on", banner: { k: "manual", t: T.MANUAL }, input: { lock: false, t: "" } },
+        steps: [
+          { look: ["m3"], cap: "玩家的問題都回完了，這通處理完畢。" },
+          { cap: "按輸入框下方的「結束對話」。", hit: "end" },
+          { cap: "跳出確認視窗，按「確認」。", confirm: T.ENDQ, hit: "ok" },
+          { look: ["list"], cap: "這通結束：不再歸你，對話框關掉、回到後台首頁，右邊清單上也沒有這通了；「人工處理中」一併清掉，AI 回來了。（還開著別的對話的話，只會關掉這一個分頁。）AI 如果剛好在產生回覆，發現已結束就不送。", s: { home: true, list: [clone(ROW_B), clone(ROW_C)], banner: null, bar: "off", input: { lock: true, t: "" } } },
+          { cap: "這位玩家之後再發話，AI 照常自動回。", cap3: "這位玩家之後再發話，AI 照常自動回；AI 正常回覆的對話不會回到你的清單。" }
+        ]
+      },
+      "1": {
+        init: { msgs: [P("請問背包滿了怎麼辦"), CS("背包畫面右上角有「整理」按鈕可以用喔。"), P("好 我知道了 謝謝"), CS("不客氣，有其他問題隨時再找我們喔！")], tabs: ["A"] },
+        steps: [
+          { look: ["m3"], cap: "玩家的問題都回完了，這通處理完畢。" },
+          { cap: "按輸入框下方的「結束對話」。", hit: "end" },
+          { cap: "跳出確認視窗，按「確認」。", confirm: T.ENDQ, hit: "ok" },
+          { look: ["list"], cap: "這通結束：不再歸你，對話框關掉、回到後台首頁，右邊清單上也沒有這通了。（還開著別的對話的話，只會關掉這一個分頁。）玩家之後再發話是新的一段，照常產草稿。", s: { home: true, list: [clone(ROW_B), clone(ROW_C)] } }
+        ]
+      }
+    },
+    afterai: {
+      "23": {
+        init: { msgs: [P("請問背包可以擴充嗎"), AI("可以喔，到商城購買「背包擴充券」就能增加 10 格。")], list: [{ n: "A", gm: "me", flag: "sent", dot: false }, clone(ROW_B), clone(ROW_C)] },
+        steps: [
+          { cap: "AI 已經回了玩家：那則有「AI」小標，清單出現「AI已回」。不會響提示音。" },
+          { look: ["m1"], cap: "你看了一下，AI 回錯了（例如商城根本沒有這個道具）。它已經在玩家手上，後台沒辦法撤回或編輯。" },
+          { cap: "按「轉人工輸入」補充或更正。", hit: "manual" },
+          { look: ["row-A", "banner", "input"], cap: "AI 退出這通（灰色「人工處理中」），輸入框解鎖。", row: { "A": { flag: "manual" } }, s: { bar: "on", banner: { k: "manual", t: T.MANUAL }, input: { lock: false, t: "" } } },
+          { look: ["m2", "m1"], cap: "送出更正，然後把 AI 那則截圖回報。它有「AI」小標，截圖分得出是 AI 回的。", add: [CS("不好意思，剛剛的說明有誤，商城目前沒有背包擴充券。我確認其他方式後再回覆您。")] },
+          { cap: "處理完按「交還 AI」或「結束對話」，AI 才會回來（其他讓 AI 回來的情況見④）。", hit: "back" }
+        ]
+      },
+      no3: "階段3：AI 回過的對話不會出現在你的清單上，你通常不會遇到這個情境。",
+      na1: "這個階段 AI 不會自己送，沒有這個情境。"
+    }
+  };
+  function applyStep(st, fr, isCurrent) {
+    var k;
+    if (fr.s) for (k in fr.s) st[k] = clone(fr.s[k]);
+    if (fr.add) fr.add.forEach(function(m) {
+      st.msgs.push(clone(m));
+    });
+    if (fr.row) st.list.forEach(function(r) {
+      var p = fr.row[r.n];
+      if (p) for (var kk in p) r[kk] = p[kk];
+    });
+    if (isCurrent) {
+      st.hit = fr.hit || null;
+      st.bell = !!fr.bell;
+      st.confirm = fr.confirm || null;
+    }
+  }
+  var SCR_H = 480;
+  function hit(st, key) {
+    return st.hit === key ? " m-hit" : "";
+  }
+  function btn(st, type, text, key, cls) {
+    return '<span class="rs-btn' + (type ? " t-" + type : "") + (cls || "") + hit(st, key) + '">' + esc(text) + "</span>";
+  }
+  function tm(i) {
+    var t = 15 * 3600 + 40 * 60 + 2 + i * 7;
+    function two(n) {
+      return (n < 10 ? "0" : "") + n;
+    }
+    return "2026-11-25 " + two(Math.floor(t / 3600)) + ":" + two(Math.floor(t / 60) % 60) + ":" + two(t % 60);
+  }
+  function flagHtml(f) {
+    if (f === "human") return '<span class="rs-flag f-human">需人工</span>';
+    if (f === "manual") return '<span class="rs-flag f-manual">人工處理中</span>';
+    if (f === "sent") return '<span class="rs-flag f-sent">AI已回</span>';
+    return "";
+  }
+  var SEARCH_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9ea3ad" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>';
+  var BELL_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#303133" style="vertical-align:-2px"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 0 0-5-5.9V4a1 1 0 1 0-2 0v1.1A6 6 0 0 0 6 11v5l-2 2v1h16v-1z"/></svg>';
+  function listHtml(st) {
+    var h = ['<div class="rs-list"><span class="rs-drawer">線上回報</span><div class="rs-lsearch">' + SEARCH_SVG + '角色名稱#唯一碼</div><div class="rs-ltable" data-k="list">'];
+    st.list.forEach(function(r) {
+      if (STAGE === 3 && r.flag !== "human" && r.flag !== "manual") return;
+      h.push('<div class="rs-row' + (r.n === st.title ? " cur" : "") + '" data-k="row-' + r.n + '">' + (r.gm === "me" ? '<span class="rs-self">!</span>' : "") + '<span class="rs-name">' + esc(NAME[r.n]) + '</span><span class="rs-gm">' + esc(GM[r.gm]) + "</span>" + (r.dot ? '<span class="rs-new">●</span>' : "") + flagHtml(r.flag) + "</div>");
+    });
+    h.push("</div></div>");
+    return h.join("");
+  }
+  function panelHtml(st) {
+    var p = [], b = st.pbody || {};
+    p.push('<div class="rs-ai"><div class="rs-ai-top" data-k="ptop"><span class="rs-hint k-' + (st.ptop.k || "n") + '">' + esc(st.ptop.t) + "</span>");
+    if (st.back !== null && st.back !== void 0) p.push(btn(st, "success", "交還 AI" + (st.back ? " (" + st.back + ")" : ""), "back"));
+    p.push('</div><div class="rs-ai-body"><div data-k="pbody">');
+    if (b.badge) p.push('<div class="rs-badge c-' + b.badge.c + '">' + esc(b.badge.t) + "</div>");
+    if (b.draft) p.push('<div class="rs-draft">' + esc(b.draft) + "</div>");
+    if (b.empty) p.push('<div class="rs-empty' + (b.notMine ? " notmine" : "") + '">' + esc(b.empty) + "</div>");
+    if (b.failed) p.push('<div class="rs-empty failed">這則草稿生成失敗。<span class="rs-tbtn">重試</span></div>');
+    p.push("</div>");
+    if (st.queue.length) {
+      p.push('<div class="rs-queue" data-k="queue"><div class="rs-qhint">全部 AI 草稿 ×' + st.queue.length + "(點「檢視」切換,挑一則套用送出,其餘保留):" + (st.skipped ? '<span class="rs-skip" data-k="skip">玩家洗版,已自動略過較舊的 ' + st.skipped + " 則草稿</span>" : "") + "</div>");
+      st.queue.forEach(function(q, i) {
+        p.push('<div class="rs-qi' + (q.sel ? " sel" : "") + '"><span class="rs-qt">' + (q.dot ? '<i class="rs-dot c-' + q.dot + '"></i>' : "") + (i + 1) + ". " + esc(q.t) + (q.tag ? '<i class="rs-tag' + (q.tag === "已套用" ? " applied" : q.tag === "失敗" ? " fail" : "") + '">' + esc(q.tag) + "</i>" : "") + '</span><span class="rs-qops"><span class="rs-tbtn">檢視</span><span class="rs-tbtn' + hit(st, "del" + i) + '">刪</span></span></div>');
+      });
+      p.push("</div>");
+    }
+    p.push('</div><div class="rs-ai-foot">');
+    (st.pfoot || []).forEach(function(f) {
+      if (f === "apply") p.push(btn(st, "primary", "套用/修改這則", "apply"));
+      if (f === "manual") p.push(btn(st, "", "轉人工輸入", "manual"));
+      if (f === "clear") p.push(btn(st, "", "清除全部(×" + st.queue.length + ")", "clear"));
+    });
+    p.push("</div></div>");
+    return p.join("");
+  }
+  function msgHtml(m, i, st) {
+    if (m.f === "p") return '<div class="rs-m" data-k="m' + i + '"><div class="rs-mh"><span class="rs-who">' + esc(NAME[m.who || st.title]) + '</span> <span class="rs-tm">' + tm(i) + '</span></div><div class="rs-b q">' + esc(m.t) + "</div></div>";
+    var ai = m.f === "ai";
+    return '<div class="rs-m a" data-k="m' + i + '"><div class="rs-mh"><span class="rs-tm">' + tm(i) + "</span>" + (ai ? '<span class="rs-aitag">AI</span>' : " ") + '<span class="rs-who">' + (ai ? "AI 客服" : esc(GM.me)) + '</span></div><div class="rs-b ' + (ai ? "r" : "a") + '">' + esc(m.t) + "</div></div>";
+  }
+  function rightHtml(st) {
+    var c = [], locked = st.input.lock && !st.down, multi = st.tabs.length > 1;
+    c.push('<div class="rs-right"><div class="rs-head"><span data-k="title">' + esc(NAME[st.title]) + "</span>");
+    if (STAGE === 1 && st.takeBtn) c.push(btn(st, "primary", "接手", "take"));
+    c.push('<span class="rs-icon" style="right:62px">' + BELL_SVG + '</span><span class="rs-icon" style="right:37px">—</span><span class="rs-close">✕</span></div><div class="rs-tabs">');
+    if (multi) {
+      c.push('<div class="rs-tabcol" data-k="tabs">');
+      st.tabs.forEach(function(t) {
+        c.push('<div class="rs-tab' + (t === st.title ? " act" : "") + '">' + esc(NAME[t]) + '<span class="x">✕</span></div>');
+      });
+      c.push("</div>");
+    }
+    c.push('<div class="rs-content"><div class="rs-more">載入最近50筆對話紀錄</div><div class="rs-msgs">');
+    st.msgs.forEach(function(m, i) {
+      c.push(msgHtml(m, i, st));
+    });
+    c.push('</div><div class="rs-ans"><span class="rs-sel w250">請選擇類別<i>⌵</i></span><span class="rs-sel">-------<i>⌵</i></span></div>');
+    if (st.banner) c.push('<div class="rs-banner k-' + st.banner.k + '" data-k="banner">' + esc(st.banner.t) + "</div>");
+    if (STAGE !== 1) {
+      if (st.bar === "on") c.push('<div class="rs-bar" data-k="bar"><span class="rs-bon">人工輸入中 · AI 已退出這通</span>' + btn(st, "success", "交還 AI", "back") + '<span class="rs-bhint">交還後 AI 會重新接手</span></div>');
+      else c.push('<div class="rs-bar" data-k="bar">' + btn(st, "primary", "轉人工輸入", "manual") + '<span class="rs-bhint">按了 AI 就不再自動回這通</span></div>');
+    }
+    var ph = st.down ? T.PHDOWN : STAGE === 1 ? T.PH1 : T.PH23;
+    c.push('<div class="rs-ta' + (locked ? " locked" : "") + (STAGE !== 1 ? " st23" : "") + '" data-k="input">' + (st.input.t ? esc(st.input.t) : locked || st.down ? '<span class="rs-ph">' + esc(ph) + "</span>" : "") + "</div>");
+    c.push('<div class="rs-foot">' + btn(st, "danger", "結束對話", "end") + btn(st, "warning", "送出", "send", " send" + (locked ? " dis" : "")) + "</div>");
+    c.push("</div></div></div>");
+    return c.join("");
+  }
+  var REASONS = [
+    ["fact", "資訊錯誤", "規則、條件、數字、時間、功能等內容講錯"],
+    ["intent", "理解錯誤", "沒聽懂玩家問題、答非所問、沒有承接前後文"],
+    ["handling", "處理方式錯誤", "該直接回答卻要求提供資料、該進一步確認卻直接下結論、引導方式錯誤"],
+    ["incomplete", "回覆不完整", "回答方向正確,但漏答問題、重要條件或限制"],
+    ["tone", "語氣或長度", "太長、太生硬、過度安撫、重複或不符合客服語氣"],
+    ["wording", "用詞不當", "個別詞彙不恰當、不符合既定用語或容易造成誤解"]
+  ];
+  function reasonHtml(st, dw) {
+    var r = ['<div class="rs-rdlg" data-k="reason" style="left:' + dw / 2 + 'px"><div class="hd">回報修正原因<span class="x">✕</span></div><div class="bd"><div class="rs-rhint">你修改了 AI 草稿或改用話術,請回報原因。</div><div class="rs-rq">哪裡不對?<span>必答,可複選</span></div>'];
+    REASONS.forEach(function(x) {
+      var on = st.reason.picked.indexOf(x[0]) >= 0;
+      r.push('<div class="rs-rrow"><span class="rs-ck' + (on ? " on" : "") + hit(st, "r-" + x[0]) + '"><i>' + (on ? "✓" : "") + "</i>" + x[1] + '</span><span class="rs-rj">' + x[2] + "</span></div>");
+    });
+    r.push('</div><div class="ft">' + btn(st, "primary", "送出修正", "reasonok", st.reason.picked.length ? "" : " off") + btn(st, "", "取消", "reasoncancel") + "</div></div>");
+    return r.join("");
+  }
+  var MENU = ["會員管理", "黑名單管理", "活動設定", "機台控制", "遊戲設定", "道具設定", "人數報表", "各項報表", "點數相關", "客服相關", "系統管理"];
+  function homeHtml(st, W) {
+    var h = [
+      '<div class="rs-home" style="width:' + W + 'px"><div class="rs-hhead">歡迎 <b>cs8801</b> 進入後台管理系統<span>目前為最新版本</span></div>',
+      '<div class="rs-hbody"><div class="rs-hmenu"><div class="rs-hsearch">關鍵字</div>'
+    ];
+    MENU.forEach(function(m) {
+      h.push('<div class="rs-hitem">' + m + "<i>▼</i></div>");
+    });
+    h.push('</div><div class="rs-hmain"><div class="rs-hline"></div>歡迎使用後台管理系統</div></div>');
+    h.push('<div class="rs-hlist">' + listHtml(st) + "</div></div>");
+    return h.join("");
+  }
+  function noticeHtml(st) {
+    var n = st.notice;
+    return '<div class="rs-notice" data-k="notice"><i class="rs-nicon ' + n.type + '">' + (n.type === "error" ? "✕" : "!") + '</i><div><div class="rs-ntitle">' + esc(n.title) + '</div><div class="rs-nmsg">' + esc(n.msg) + '</div></div><span class="rs-nclose">✕</span></div>';
+  }
+  function screenHtml(st) {
+    if (st.home) return '<div class="rs" style="height:' + SCR_H + 'px">' + homeHtml(st, STAGE === 1 ? 896 : 806) + "</div>";
+    var dw = STAGE === 1 ? 896 : 512;
+    var h = ['<div class="rs" style="height:' + SCR_H + 'px"><div class="rs-dlg" style="width:' + dw + 'px">'];
+    if (STAGE === 1) h.push(panelHtml(st));
+    h.push(rightHtml(st), "</div>");
+    if (STAGE !== 1) h.push(listHtml(st));
+    if (st.notice) h.push(noticeHtml(st));
+    if (st.bell) h.push('<div class="rs-bellnote" data-k="bell">🔔 叮咚（提示音）</div>');
+    if (st.reason) h.push(reasonHtml(st, dw));
+    if (st.confirm) h.push('<div class="rs-dlgbox" data-k="confirm" style="left:' + dw / 2 + 'px"><div class="hd">結束對話<span class="x">✕</span></div><div class="bd">' + esc(st.confirm) + '</div><div class="ft">' + btn(st, "primary", "確認", "ok") + btn(st, "", "取消", "cancel") + "</div></div>");
+    h.push("</div>");
+    return h.join("");
+  }
+  function fitScr(scr) {
+    var rs = scr.firstElementChild;
+    if (!rs || !rs.classList.contains("rs")) {
+      scr.style.height = "";
+      return;
+    }
+    var w = scr.clientWidth;
+    if (!w) return;
+    var k = Math.min(1.15, w / rs.offsetWidth, Math.max(0.5, (window.innerHeight - 230) / rs.offsetHeight));
+    rs.style.transform = "scale(" + k + ")";
+    rs.style.left = Math.max(0, Math.floor((w - rs.offsetWidth * k) / 2)) + "px";
+    scr.style.height = Math.ceil(rs.offsetHeight * k) + "px";
+    placeMarks(rs);
+  }
+  var ARROW_SVG = '<svg width="62" height="80" viewBox="0 0 46 60"><path d="M16 2h14v32h13L23 58 3 34h13z" fill="#ff2d6f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
+  function arrowAt(rs, b, look, avoid) {
+    var W = rs.offsetWidth, H = rs.offsetHeight, dir, x, y, cy = b.y + Math.min(b.h / 2, 70) - 40;
+    var cands = [["dn", b.x + b.w / 2 - 31, b.y - 88], ["up", b.x + b.w / 2 - 31, b.y + b.h + 8], ["rt", b.x - 82, cy], ["lf", b.x + b.w + 20, cy]];
+    var fits = cands.filter(function(c) {
+      return c[1] >= 0 && c[2] >= 0 && c[1] + 62 <= W && c[2] + 80 <= H;
+    });
+    var free = fits.filter(function(c) {
+      return !(avoid || []).some(function(o) {
+        return c[1] < o.x + o.w && c[1] + 62 > o.x && c[2] < o.y + o.h && c[2] + 80 > o.y;
+      });
+    });
+    var pick = free[0] || fits[0] || cands[0];
+    dir = pick[0];
+    x = pick[1];
+    y = pick[2];
+    var el = document.createElement("div");
+    el.className = "rs-ptr " + dir + (look ? " look" : "");
+    el.innerHTML = ARROW_SVG;
+    el.style.left = Math.max(0, Math.min(W - 62, x)) + "px";
+    el.style.top = Math.max(0, Math.min(H - 80, y)) + "px";
+    rs.appendChild(el);
+  }
+  function placeMarks(rs) {
+    Array.prototype.forEach.call(rs.querySelectorAll(".rs-ptr, .rs-spot, .rs-lookbox, .rs-lookno"), function(e) {
+      e.parentNode.removeChild(e);
+    });
+    var R = rs.getBoundingClientRect(), k = R.width / rs.offsetWidth;
+    if (!k) return;
+    function box(el, pad) {
+      var b = el.getBoundingClientRect();
+      var x = Math.max(2, (b.left - R.left) / k - pad), y = Math.max(2, (b.top - R.top) / k - pad);
+      var x2 = Math.min(rs.offsetWidth - 2, (b.right - R.left) / k + pad), y2 = Math.min(rs.offsetHeight - 2, (b.bottom - R.top) / k + pad);
+      return { x, y, w: x2 - x, h: y2 - y };
+    }
+    function put(cls, b) {
+      var d = document.createElement("div");
+      d.className = cls;
+      d.style.left = b.x + "px";
+      d.style.top = b.y + "px";
+      d.style.width = b.w + "px";
+      d.style.height = b.h + "px";
+      rs.appendChild(d);
+    }
+    var t = rs.querySelector(".m-hit");
+    if (t) {
+      var hb = box(t, 6);
+      put("rs-spot", hb);
+      arrowAt(rs, hb, false);
+      return;
+    }
+    var seen = [], boxes = [];
+    (rs.getAttribute("data-look") || "").split(",").forEach(function(key) {
+      if (!key) return;
+      var el = rs.querySelector('[data-k="' + key + '"]');
+      if (!el && key.indexOf("row-") === 0) el = rs.querySelector('[data-k="list"]');
+      if (!el || !el.getClientRects().length || seen.indexOf(el) >= 0) return;
+      seen.push(el);
+      var b = box(el, 4);
+      if (b.w < 6 || b.h < 6) return;
+      boxes.push(b);
+    });
+    var near = function(a, c) {
+      var hov = a.x < c.x + c.w && c.x < a.x + a.w, vov = a.y < c.y + c.h && c.y < a.y + a.h;
+      var vgap = Math.max(c.y - (a.y + a.h), a.y - (c.y + c.h)), hgap = Math.max(c.x - (a.x + a.w), a.x - (c.x + c.w));
+      return hov && vgap <= 16 || vov && hgap <= 16;
+    };
+    for (var mi = 0; mi < boxes.length; mi++) {
+      for (var mj = mi + 1; mj < boxes.length; mj++) {
+        if (!near(boxes[mi], boxes[mj])) continue;
+        var A = boxes[mi], C = boxes[mj], ux = Math.min(A.x, C.x), uy = Math.min(A.y, C.y);
+        boxes[mi] = { x: ux, y: uy, w: Math.max(A.x + A.w, C.x + C.w) - ux, h: Math.max(A.y + A.h, C.y + C.h) - uy };
+        boxes.splice(mj, 1);
+        mj = mi;
+      }
+    }
+    boxes.forEach(function(b) {
+      put("rs-lookbox", b);
+    });
+    if (boxes.length) arrowAt(rs, boxes[0], true, boxes.slice(1));
+    if (boxes.length > 1) {
+      var W = rs.offsetWidth, H = rs.offsetHeight, obst = [], tw = document.createTreeWalker(rs, NodeFilter.SHOW_TEXT), node, rg = document.createRange();
+      while (node = tw.nextNode()) {
+        if (!node.nodeValue.trim()) continue;
+        rg.selectNodeContents(node);
+        var rr = rg.getBoundingClientRect();
+        if (rr.width) obst.push({ x: (rr.left - R.left) / k, y: (rr.top - R.top) / k, w: rr.width / k, h: rr.height / k });
+      }
+      var ptr = rs.querySelector(".rs-ptr");
+      if (ptr) obst.push({ x: parseFloat(ptr.style.left) - 4, y: parseFloat(ptr.style.top) - 12, w: 70, h: 104 });
+      var clash = function(x, y) {
+        return obst.some(function(o) {
+          return x < o.x + o.w && x + 28 > o.x && y < o.y + o.h && y + 28 > o.y;
+        });
+      };
+      boxes.forEach(function(b, i) {
+        var cands = [
+          [b.x - 32, b.y],
+          [b.x, b.y - 32],
+          [b.x + b.w + 4, b.y],
+          [b.x - 32, b.y + b.h - 28],
+          [b.x, b.y + b.h + 4],
+          [b.x + b.w - 28, b.y - 32],
+          [b.x + b.w + 4, b.y + b.h - 28],
+          [b.x + b.w + 36, b.y],
+          // 外面都放不下：再往外一格，或放進框內沒有字的角落
+          [b.x + b.w - 31, b.y + 3],
+          [b.x + b.w - 31, b.y + b.h - 31],
+          [b.x + 3, b.y + b.h - 31]
+        ];
+        var pick = null;
+        cands.forEach(function(c) {
+          if (pick || c[0] < 2 || c[1] < 2 || c[0] + 28 > W - 2 || c[1] + 28 > H - 2) return;
+          if (!clash(c[0], c[1])) pick = c;
+        });
+        if (!pick) pick = [Math.max(2, b.x - 13), Math.max(2, b.y - 13)];
+        var no = document.createElement("div");
+        no.className = "rs-lookno";
+        no.textContent = String(i + 1);
+        no.style.left = pick[0] + "px";
+        no.style.top = pick[1] + "px";
+        rs.appendChild(no);
+        obst.push({ x: pick[0], y: pick[1], w: 28, h: 28 });
+      });
+    }
+  }
+  var scrRO = window.ResizeObserver ? new ResizeObserver(function(es) {
+    es.forEach(function(e) {
+      var w = Math.round(e.contentRect.width);
+      if (String(w) === e.target.getAttribute("data-w")) return;
+      e.target.setAttribute("data-w", String(w));
+      var tg = e.target;
+      requestAnimationFrame(function() {
+        if (tg.classList.contains("fc-fit")) fitFc(tg);
+        else fitScr(tg);
+      });
+    });
+  }) : null;
+  window.addEventListener("resize", function() {
+    Array.prototype.forEach.call(document.querySelectorAll(".anim .scr"), fitScr);
+    Array.prototype.forEach.call(document.querySelectorAll(".fc-fit"), fitFc);
+  });
+  function same(a, b) {
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+  function lookKeys(prev, cur, step) {
+    if (step.look) return STAGE === 3 && step.look3 ? step.look3 : step.look;
+    if (cur.hit) return [];
+    var k = [];
+    var lp = prev.msgs[prev.msgs.length - 1], lc = cur.msgs[cur.msgs.length - 1];
+    if (lc && (cur.msgs.length !== prev.msgs.length || !same(lp, lc))) k.push("m" + (cur.msgs.length - 1));
+    if (cur.notice && !prev.notice) k.push("notice");
+    if (cur.reason && !prev.reason) k.push("reason");
+    if (cur.confirm && !prev.confirm) k.push("confirm");
+    if (cur.bell) k.push("bell");
+    if (STAGE !== 1) {
+      var pr = {};
+      prev.list.forEach(function(r) {
+        pr[r.n] = r;
+      });
+      cur.list.forEach(function(r) {
+        var o = pr[r.n];
+        if (!o || o.flag !== r.flag || o.gm !== r.gm) k.push("row-" + r.n);
+      });
+      if (prev.list.some(function(r) {
+        return !cur.list.some(function(x) {
+          return x.n === r.n;
+        });
+      })) k.push("list");
+    }
+    if (cur.banner && !same(prev.banner, cur.banner)) k.push("banner");
+    if (STAGE !== 1 && prev.bar !== cur.bar) k.push("bar");
+    if (STAGE === 1) {
+      if (!same(prev.pbody, cur.pbody)) k.push("pbody");
+      else if (!same(prev.queue, cur.queue)) k.push("queue");
+      else if (!same(prev.ptop, cur.ptop) || prev.back !== cur.back) k.push("ptop");
+      if (cur.skipped && prev.skipped !== cur.skipped) k.push("skip");
+    }
+    if (!same(prev.input, cur.input)) k.push("input");
+    if (!same(prev.tabs, cur.tabs)) k.push("tabs");
+    return k.slice(0, 3);
+  }
+  function Player(root) {
+    this.root = root;
+    this.key = root.getAttribute("data-anim");
+    this.timer = null;
+    this.i = 0;
+    this.tTimers = [];
+    root.innerHTML = '<div class="stage-note"></div><div class="scr"></div><div class="cap"></div><div class="prog"><i></i></div><div class="ctrls"><button type="button" class="ctl" data-a="prev">◀ 上一步</button><button type="button" class="ctl" data-a="play">▶ 播放</button><button type="button" class="ctl" data-a="next">下一步 ▶</button><button type="button" class="ctl" data-a="restart">↺ 從頭</button><span class="cnt"></span></div>';
+    var self = this;
+    root.addEventListener("click", function(e) {
+      var a = e.target.getAttribute && e.target.getAttribute("data-a");
+      if (!a) return;
+      if (a === "prev") {
+        self.stop();
+        self.go(self.i - 1);
+      }
+      if (a === "next") {
+        self.stop();
+        self.go(self.i + 1);
+      }
+      if (a === "restart") {
+        self.stop();
+        self.go(0);
+      }
+      if (a === "play") {
+        if (self.timer) self.stop();
+        else self.play();
+      }
+    });
+    if (scrRO) scrRO.observe(root.querySelector(".scr"));
+    this.reset();
+  }
+  Player.prototype.reset = function() {
+    this.stop();
+    var a = ANIM[this.key], grp = STAGE === 1 ? "1" : "23";
+    this.script = a[grp] || null;
+    this.na = !this.script ? a["na" + grp] || "這個階段沒有這個情境。" : STAGE === 3 && a.no3 ? a.no3 : null;
+    this.go(0);
+  };
+  Player.prototype.go = function(i) {
+    var r = this.root;
+    if (this.na) {
+      r.querySelector(".scr").innerHTML = '<div class="anim-na">' + esc(this.na) + "</div>";
+      r.querySelector(".cap").textContent = "";
+      r.querySelector(".stage-note").textContent = "";
+      r.querySelector(".ctrls").style.display = "none";
+      r.querySelector(".prog").style.display = "none";
+      fitScr(r.querySelector(".scr"));
+      return;
+    }
+    r.querySelector(".ctrls").style.display = "";
+    r.querySelector(".prog").style.display = "";
+    var steps = this.script.steps, n = steps.length;
+    i = Math.max(0, Math.min(n - 1, i));
+    this.i = i;
+    var st = base(), prev = base(), k;
+    if (this.script.init) for (k in this.script.init) st[k] = clone(this.script.init[k]);
+    for (k = 0; k <= i; k++) {
+      if (k === i && i > 0) prev = clone(st);
+      applyStep(st, steps[k], k === i);
+    }
+    r.querySelector(".stage-note").innerHTML = "階段" + STAGE + ' 的畫面（版型照後台；名字和對話是編的）　<span class="lg-look">黃框＝這一步看這裡（有編號就照 1、2、3 的順序看）</span>　<span class="lg-hit">紅箭頭＝要按的地方</span>';
+    r.querySelector(".scr").innerHTML = screenHtml(st);
+    r.querySelector(".rs").setAttribute("data-look", lookKeys(prev, st, steps[i]).join(","));
+    this.clearType();
+    fitScr(r.querySelector(".scr"));
+    if (steps[i].type && !reducedMotion()) this.typeAnim(steps[i].type);
+    r.querySelector(".cap").textContent = STAGE === 3 && steps[i].cap3 ? steps[i].cap3 : steps[i].cap;
+    r.querySelector(".cnt").textContent = i + 1 + " / " + n;
+    r.querySelector('[data-a="prev"]').disabled = i === 0;
+    r.querySelector('[data-a="next"]').disabled = i === n - 1;
+  };
+  function stepMs(cap) {
+    var n = (cap || "").replace(/\s/g, "").length;
+    return Math.max(4500, Math.min(12e3, 2500 + n * 200));
+  }
+  Player.prototype.play = function() {
+    var n = this.script ? this.script.steps.length : 0;
+    if (!n) return;
+    this.go(this.i >= n - 1 ? 0 : this.i + 1);
+    if (this.i >= n - 1) return;
+    this.root.querySelector('[data-a="play"]').textContent = "❚❚ 暫停";
+    this.schedule();
+  };
+  Player.prototype.schedule = function() {
+    var self = this, n = this.script.steps.length, ms = stepMs(this.root.querySelector(".cap").textContent) + typeExtraMs(this.script.steps[this.i]);
+    this.kick(ms);
+    this.timer = setTimeout(function() {
+      self.go(self.i + 1);
+      if (self.i >= n - 1) self.stop();
+      else self.schedule();
+    }, ms);
+  };
+  var TYPE_SEL_MS = 1200, TYPE_MS = 110;
+  function reducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+  function typeExtraMs(step) {
+    return step && step.type ? TYPE_SEL_MS + step.type.to.length * TYPE_MS : 0;
+  }
+  Player.prototype.clearType = function() {
+    this.tTimers.forEach(function(t) {
+      clearTimeout(t);
+    });
+    this.tTimers = [];
+  };
+  Player.prototype.typeAnim = function(ty) {
+    var self = this, ta = this.root.querySelector('.rs [data-k="input"]');
+    if (!ta) return;
+    ta.innerHTML = '<span class="rs-seltext">' + esc(ty.from) + "</span>";
+    self.tTimers.push(setTimeout(function() {
+      var n = 0;
+      (function one() {
+        ta.innerHTML = esc(ty.to.slice(0, n)) + '<span class="rs-caret"></span>';
+        if (n < ty.to.length) {
+          n++;
+          self.tTimers.push(setTimeout(one, TYPE_MS));
+        }
+      })();
+    }, TYPE_SEL_MS));
+  };
+  Player.prototype.kick = function(ms) {
+    var bar = this.root.querySelector(".prog i");
+    bar.style.transition = "none";
+    bar.style.width = "0";
+    void bar.offsetWidth;
+    bar.style.transition = "width " + ms + "ms linear";
+    bar.style.width = "100%";
+  };
+  Player.prototype.stop = function() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    var b = this.root.querySelector('[data-a="play"]');
+    if (b) b.textContent = "▶ 播放";
+    var bar = this.root.querySelector(".prog i");
+    if (bar) {
+      bar.style.transition = "none";
+      bar.style.width = "0";
+    }
+  };
+  Array.prototype.forEach.call(document.querySelectorAll(".media"), function(m) {
+    m.addEventListener("click", function(e) {
+      var t = e.target.getAttribute && e.target.getAttribute("data-tab");
+      if (!t) return;
+      Array.prototype.forEach.call(m.querySelectorAll(".tab"), function(b) {
+        b.setAttribute("aria-selected", b.getAttribute("data-tab") === t ? "true" : "false");
+      });
+      Array.prototype.forEach.call(m.querySelectorAll(".pane"), function(p) {
+        p.hidden = p.getAttribute("data-pane") !== t;
+      });
+      Array.prototype.forEach.call(m.querySelectorAll(".fc-fit"), fitFc);
+      Array.prototype.forEach.call(m.querySelectorAll(".anim .scr"), fitScr);
+    });
+  });
+  if (scrRO) Array.prototype.forEach.call(document.querySelectorAll(".fc-fit"), function(b) {
+    scrRO.observe(b);
+  });
+  var players = Array.prototype.map.call(document.querySelectorAll("[data-anim]"), function(el) {
+    return new Player(el);
+  });
+  function setStage(s) {
+    STAGE = s;
+    document.body.setAttribute("data-stage", String(s));
+    try {
+      localStorage.setItem("csguide-stage", String(s));
+    } catch (e) {
+    }
+    syncPressed();
+    Array.prototype.forEach.call(document.querySelectorAll(".matrix [data-col]"), function(c) {
+      c.classList.toggle("cur", c.getAttribute("data-col") === String(s));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-stages]"), function(c) {
+      c.classList.toggle("off", (c.getAttribute("data-stages") || "").indexOf(String(s)) < 0);
+    });
+    players.forEach(function(p) {
+      p.reset();
+    });
+    renderFlows();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".pickbtn"), function(b) {
+    b.addEventListener("click", function() {
+      setStage(+b.getAttribute("data-pick"));
+      if (VIEW !== "stage") {
+        setView("stage");
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+    });
+  });
+  var VIEW = "stage";
+  try {
+    if (localStorage.getItem("csguide-view") === "overview") VIEW = "overview";
+  } catch (e) {
+  }
+  var viewBtn = document.getElementById("viewbtn");
+  function syncPressed() {
+    Array.prototype.forEach.call(document.querySelectorAll(".pickbtn"), function(b) {
+      b.setAttribute("aria-pressed", VIEW === "stage" && b.getAttribute("data-pick") === String(STAGE) ? "true" : "false");
+    });
+    viewBtn.setAttribute("aria-pressed", VIEW === "overview" ? "true" : "false");
+  }
+  function setView(v) {
+    VIEW = v;
+    document.body.setAttribute("data-view", v);
+    try {
+      localStorage.setItem("csguide-view", v);
+    } catch (e) {
+    }
+    syncPressed();
+    syncOutline();
+  }
+  viewBtn.addEventListener("click", function() {
+    setView("overview");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+  var themeBtn = document.getElementById("themebtn");
+  function setTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    themeBtn.textContent = t === "dark" ? "切換淺色" : "切換深色";
+    try {
+      localStorage.setItem("csguide-theme", t);
+    } catch (e) {
+    }
+  }
+  themeBtn.addEventListener("click", function() {
+    setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+  try {
+    var tv = localStorage.getItem("csguide-theme");
+    if (tv === "light" || tv === "dark") setTheme(tv);
+  } catch (e) {
+  }
+  var wide = window.matchMedia("(min-width: 1400px)");
+  var olBtn = document.getElementById("oltoggle");
+  function setOutline(open, remember) {
+    document.body.classList.toggle("ol-open", open);
+    olBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (remember && wide.matches) {
+      try {
+        localStorage.setItem("csguide-outline", open ? "open" : "closed");
+      } catch (e) {
+      }
+    }
+  }
+  function onWide() {
+    var pref = null;
+    try {
+      pref = localStorage.getItem("csguide-outline");
+    } catch (e) {
+    }
+    setOutline(wide.matches && pref !== "closed");
+  }
+  if (wide.addEventListener) wide.addEventListener("change", onWide);
+  else if (wide.addListener) wide.addListener(onWide);
+  olBtn.addEventListener("click", function() {
+    setOutline(!document.body.classList.contains("ol-open"), true);
+  });
+  document.getElementById("olhandle").addEventListener("click", function() {
+    setOutline(true, true);
+  });
+  document.getElementById("olclose").addEventListener("click", function() {
+    setOutline(false, true);
+  });
+  document.getElementById("olbackdrop").addEventListener("click", function() {
+    setOutline(false);
+  });
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape" && !wide.matches) setOutline(false);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".ol-grp > button"), function(b) {
+    b.addEventListener("click", function() {
+      b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") === "true" ? "false" : "true");
+    });
+  });
+  onWide();
+  var olLinks = Array.prototype.slice.call(document.querySelectorAll(".outline a[href^='#']"));
+  var olTargets = olLinks.map(function(a) {
+    return document.getElementById(a.getAttribute("href").slice(1));
+  });
+  function syncOutline() {
+    var cur = -1;
+    if (VIEW === "overview") {
+      cur = olTargets.indexOf(document.getElementById("overview"));
+    } else {
+      var line = document.querySelector(".topbar").offsetHeight + 24, last = -1;
+      for (var i = 0; i < olTargets.length; i++) {
+        var t = olTargets[i];
+        if (!t || !t.getClientRects().length) continue;
+        last = i;
+        if (t.getBoundingClientRect().top <= line) cur = i;
+      }
+      if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 2) cur = last;
+    }
+    olLinks.forEach(function(a, i2) {
+      a.classList.toggle("cur", i2 === cur);
+    });
+  }
+  window.addEventListener("scroll", syncOutline, { passive: true });
+  syncOutline();
+  var topbar = document.querySelector(".topbar");
+  function motion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  }
+  document.addEventListener("click", function(e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var el = document.getElementById(a.getAttribute("href").slice(1));
+    if (!el) return;
+    e.preventDefault();
+    if (!el.getClientRects().length) setView(el.closest(".v-overview") ? "overview" : "stage");
+    var y = el.getBoundingClientRect().top + window.pageYOffset - topbar.offsetHeight - 10;
+    window.scrollTo({ top: Math.max(0, y), behavior: motion() });
+    if (!wide.matches && a.closest(".outline")) setOutline(false);
+  });
+  var toTop = document.getElementById("totop");
+  function syncTop() {
+    toTop.classList.toggle("show", window.pageYOffset > 600);
+  }
+  window.addEventListener("scroll", syncTop, { passive: true });
+  toTop.addEventListener("click", function() {
+    window.scrollTo({ top: 0, behavior: motion() });
+  });
+  syncTop();
+  setStage(STAGE);
+  setView(VIEW);
+})();
+</script>
+</body>
+</html>

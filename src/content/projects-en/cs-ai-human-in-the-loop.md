@@ -175,6 +175,15 @@ Once the AI is on, what purely manual customer service looked like can never be 
 
 The baseline fed directly into one design judgement. Between 22% and 26% of agent replies need back-office data or human judgement to write. The engine team's threshold for full automation is an adoption rate of 0.95, and at that proportion the adoption rate tops out near 94% without back-office lookup tools and near 97.9% with them. Connecting the tools is therefore a precondition for reaching the threshold at all, and not a matter of efficiency.
 
+## Two manuals for the customer-service team
+
+The rollout has three stages: agents approve each draft before it is sent; the AI replies directly while agents still see every conversation; agents see only the conversations that need a human. What an agent can click changes with each stage, so I wrote one self-contained manual for agents and one for their supervisors. Every situation has a simulated animation drawn from the real back-office layout, marking step by step where to look and what to press. The content follows what the code actually does, not the on-screen wording.
+
+- [Operator guide for AI-assisted customer service](/cs-ai/operator-guide.html): for agents. 9 situations × 3 stages, each with an animation, a flowchart and an explanation.
+- [Audit report guide](/cs-ai/audit-report-guide.html): for supervisors. What each value in the report's outcome column means and whether it needs action, plus 8 situations, such as working out after a failed send whether the player saw the reply.
+
+Both are de-identified copies, in Traditional Chinese. Internal system names, code locations and table names have been removed; player and agent names and all dialogue were invented from the start. When the manuals were written, stages 2 and 3 were still in the test environment.
+
 ## Key trade-offs
 
 | Trade-off | Choice | Reason |

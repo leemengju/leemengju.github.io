@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI客服審查報表說明書</title>
+<style>
+:root {
+  --bg: #131313; --surface: #181818; --raised: #202020; --panel: #1b1b1b; --media: #101010;
+  --border: #303030; --text: #ededed; --text2: #c8c8c8; --muted: #8b8b8b;
+  --accent: #9b87ff; --accent2: #b9adff; --accent-solid: #6045cc;
+  --player: #4ea1ff; --screen: #9aa0a6; --you: #9b87ff; --result: #5cc98a; --warn: #f0b44c; --danger: #ff7a7a;
+  --chip-bg: #262433;
+}
+:root[data-theme="light"] {
+  --bg: #f4f4f5; --surface: #ffffff; --raised: #e4e4e8; --panel: #eeeef0; --media: #e9e9ec;
+  --border: #ceced4; --text: #242428; --text2: #46464d; --muted: #6b6b73;
+  --accent: #6951d8; --accent2: #5941c4; --accent-solid: #6951d8;
+  --player: #1f6fd1; --screen: #5f6368; --you: #6951d8; --result: #1f8a50; --warn: #a8670a; --danger: #c0392b;
+  --chip-bg: #ebe7fb;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif;
+  font-size: 14px; line-height: 1.6;
+}
+a { color: var(--accent2); }
+.wrap { max-width: 1600px; margin: 0 auto; padding: 0 16px 48px; }
+
+
+.topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding: 8px 16px; background: var(--raised); border-bottom: 1px solid var(--border);
+}
+.topbar .brand { font-weight: 700; color: var(--text); text-decoration: none; }
+.stagepick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.stagepick > span { color: var(--muted); }
+.pickbtn, .themebtn, .ctl {
+  font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 3px 12px;
+}
+.pickbtn[aria-pressed="true"] { background: var(--accent-solid); border-color: var(--accent-solid); color: #fff; }
+.themebtn { margin-left: auto; border-radius: 6px; font-size: 12px; color: var(--muted); }
+
+
+h1 { font-size: 26px; margin: 28px 0 6px; }
+.meta { color: var(--muted); font-size: 13px; }
+.box {
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 12px 16px; margin: 14px 0;
+}
+.box h2 { font-size: 16px; margin: 0 0 6px; color: var(--accent2); }
+.box ul { margin: 4px 0; padding-left: 20px; }
+.box.warn { border-color: var(--warn); }
+
+
+.toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 10px 0 8px; }
+.card {
+  display: block; text-decoration: none; color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); padding: 10px 12px; transition: border-color .15s;
+}
+.card:hover { border-color: var(--accent); }
+.card .no { color: var(--accent); font-weight: 700; font-size: 18px; margin-right: 6px; }
+.card .nm { font-weight: 700; }
+.card .when { display: block; color: var(--text2); font-size: 13px; margin: 2px 0 6px; }
+.card.off { opacity: .45; }
+
+
+
+.viewbtn { font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 3px 12px; }
+.viewbtn[aria-pressed="true"] { background: var(--accent-solid); border-color: var(--accent-solid); color: #fff; }
+body[data-view="overview"] .v-stage, body[data-view="stage"] .v-overview { display: none !important; }
+.ol-page { display: block; margin: 2px 0 6px; padding: 5px 8px; border-radius: 6px; color: var(--text); font-weight: 700; text-decoration: none; }
+.ol-page:hover { background: var(--raised); }
+.ol-page.cur { background: var(--chip-bg); color: var(--accent2); }
+
+
+.oltoggle { font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 6px; padding: 3px 10px; }
+.outline {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; width: 236px; display: flex; flex-direction: column;
+  background: var(--surface); border-right: 1px solid var(--border); transform: translateX(-100%); visibility: hidden;
+  transition: transform .2s, visibility .2s;
+}
+body.ol-open .outline { transform: none; visibility: visible; }
+.ol-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--border); font-weight: 700; }
+.ol-close { font: inherit; cursor: pointer; border: 0; background: none; color: var(--muted); border-radius: 6px; width: 28px; height: 28px; }
+.ol-close:hover { background: var(--raised); color: var(--text); }
+.ol-close { font-size: 18px; }
+
+.ol-handle { position: fixed; left: 0; top: 96px; z-index: 30; display: none; padding: 10px 6px; border: 0; border-radius: 0 8px 8px 0;
+  background: var(--accent-solid); color: #fff; font: inherit; font-size: 13px; letter-spacing: 2px; writing-mode: vertical-rl; cursor: pointer;
+  box-shadow: 2px 2px 8px rgba(0,0,0,.3); }
+body:not(.ol-open) .ol-handle { display: block; }
+.ol-handle:hover { filter: brightness(1.15); }
+.ol-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 6px 8px 24px; }
+.ol-grp { margin-top: 4px; }
+.ol-grp > button {
+  display: flex; align-items: center; gap: 4px; width: 100%; font: inherit; font-weight: 700; color: var(--text);
+  background: none; border: 0; border-radius: 6px; padding: 5px 6px; cursor: pointer; text-align: left;
+}
+.ol-grp > button::before { content: "▾"; width: 14px; color: var(--muted); transition: transform .15s; }
+.ol-grp > button[aria-expanded="false"]::before { transform: rotate(-90deg); }
+.ol-grp > button[aria-expanded="false"] + ul { display: none; }
+.ol-grp ul { list-style: none; margin: 0; padding: 0; }
+.ol-grp a { display: block; padding: 4px 8px 4px 24px; border-radius: 6px; color: var(--text2); text-decoration: none; }
+.ol-grp > button:hover, .ol-grp a:hover { background: var(--raised); }
+.ol-grp a .no { color: var(--accent); font-weight: 700; margin-right: 4px; }
+.ol-grp a.cur { background: var(--chip-bg); color: var(--accent2); font-weight: 700; }
+.ol-grp li.off a { opacity: .5; }
+.ol-grp li.off a::after { content: "這個階段沒有"; display: block; font-size: 11px; color: var(--muted); }
+.ol-backdrop { display: none; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.45); }
+@media (min-width: 1400px) {
+  body.ol-open { padding-left: 236px; }
+}
+@media (max-width: 1399.98px) {
+  body.ol-open .ol-backdrop { display: block; }
+  body.ol-open .outline { box-shadow: 4px 0 18px rgba(0,0,0,.35); }
+}
+@media (prefers-reduced-motion: reduce) { .outline { transition: none; } }
+
+
+.totop {
+  position: fixed; right: 20px; bottom: 20px; z-index: 30; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: var(--accent-solid); color: #fff; font: inherit; font-size: 20px; line-height: 1; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,.35); opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .2s, transform .2s, visibility .2s;
+}
+.totop.show { opacity: 1; visibility: visible; transform: none; }
+.totop:hover { filter: brightness(1.15); }
+.totop:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+.chip { display: inline-block; font-style: normal; font-size: 11px; padding: 0 7px; border-radius: 999px; margin-right: 3px;
+  background: var(--chip-bg); color: var(--accent2); border: 1px solid transparent; }
+.chip.dim { background: transparent; color: var(--muted); border-color: var(--border); }
+
+
+.matrix { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 10px; overflow: hidden; font-size: 13px; }
+.matrix th, .matrix td { border: 1px solid var(--border); padding: 7px 10px; vertical-align: top; text-align: left; }
+.matrix thead th { background: var(--raised); text-align: center; }
+.matrix tbody th { background: var(--raised); width: 15em; color: var(--accent2); font-weight: 600; }
+.matrix .cur { background: color-mix(in srgb, var(--accent-solid) 18%, var(--surface)); }
+.matrix thead th.cur { background: var(--accent-solid); color: #fff; }
+.matrix tr.danger td { color: var(--danger); }
+.matrix ul { margin: 2px 0; padding-left: 18px; }
+.src { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+
+.sec { scroll-margin-top: 60px; margin-top: 26px; border: 1px solid var(--border); border-radius: 12px; background: var(--raised); padding: 18px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 12px; }
+.sec-head h2 { margin: 0; font-size: 20px; }
+.sec-head .no { color: var(--accent); margin-right: 4px; }
+.sec-head .top { margin-left: auto; font-size: 12px; color: var(--muted); }
+.block { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 8px; overflow: clip; }
+.divider { display: none; }
+.tl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--bg); min-width: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.tl > div[data-st]:not(.na) { display: contents; }
+.tl > .na { grid-column: 1 / -1; }
+.tl-row { display: block; border-bottom: 1px solid var(--border); min-width: 0; }
+.tl-row:nth-child(odd) { border-right: 1px solid var(--border); }
+.tl-row:nth-last-child(-n+2) { border-bottom: 0; }
+.tl-row > strong { display: block; padding: 10px 14px 0; color: var(--accent); font-weight: 650; }
+.tl-row > div { padding: 4px 14px 12px; min-width: 0; }
+.tl-row p { margin: 0 0 6px; }
+.tl-row p:last-child { margin-bottom: 0; }
+.tl-row ul { margin: 2px 0 6px; padding-left: 18px; }
+.tl-row ul:last-child { margin-bottom: 0; }
+.na { padding: 16px; color: var(--text2); background: var(--bg); }
+.na b { color: var(--text); }
+.media { order: 1; min-width: 0; background: var(--panel); border-bottom: 1px solid var(--border); }
+.tabs { display: flex; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.tab { font: inherit; font-size: 13px; cursor: pointer; border-radius: 999px; padding: 2px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent-solid) 40%, transparent); background: transparent; color: var(--text2); }
+.tab[aria-selected="true"] { background: var(--accent-solid); border-color: transparent; color: #fff; }
+.pane { padding: 14px; background: var(--media); }
+.pane[hidden] { display: none; }
+
+
+kbd { font-family: inherit; font-size: 12.5px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); white-space: nowrap; }
+mark { font-size: 12.5px; padding: 0 5px; border-radius: 3px; }
+mark.red { background: #fde2e2; color: #c0392b; }
+mark.gray { background: #f4f4f5; color: #606266; border: 1px solid #d3d4d6; }
+mark.green { background: #e1f3d8; color: #529b2e; }
+mark.orange { background: #fdf6ec; color: #e6a23c; }
+.quote { display: block; margin: 4px 0; padding: 4px 8px; border-left: 3px solid var(--border); color: var(--text2); font-size: 13px; }
+.adj { display: inline-block; font-size: 11.5px; color: var(--warn); border: 1px solid var(--warn); border-radius: 4px; padding: 0 5px; margin-left: 4px; }
+.dont { color: var(--danger); }
+.s3 { display: block; margin-top: 6px; padding: 4px 8px; border-radius: 4px; background: var(--chip-bg); font-size: 13px; }
+.s3::before { content: "階段3 另外："; font-weight: 700; color: var(--accent2); }
+table.reasons { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 4px 0; }
+table.reasons th, table.reasons td { border: 1px solid var(--border); padding: 3px 6px; text-align: left; vertical-align: top; }
+table.reasons th { color: var(--muted); font-weight: 600; }
+
+
+body[data-stage="1"] [data-st]:not([data-st*="1"]) { display: none !important; }
+body[data-stage="2"] [data-st]:not([data-st*="2"]) { display: none !important; }
+body[data-stage="3"] [data-st]:not([data-st*="3"]) { display: none !important; }
+
+
+.fc-fit { position: relative; overflow: hidden; border-radius: 6px; background: #fff; }
+.fc-fit.na { background: transparent; }
+.fc { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.fc svg { display: block; }
+.fc-t { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 4px 10px;
+  text-align: center; font-size: 13.5px; line-height: 1.35; color: #1f2328; pointer-events: none; }
+.fc-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; font-size: 12px; color: var(--text2); }
+.fc-legend .lg::before { content: ""; display: inline-block; width: 14px; height: 10px; margin-right: 5px; border-radius: 3px; vertical-align: -1px; border: 1px solid; }
+.fc-legend .lg.s::before { background: #fff; border: 2px solid #5b9e3c; border-radius: 6px; }
+.fc-legend .lg.p::before { background: #fff; border: 2px solid #3f72c4; }
+.fc-legend .lg.c::before { background: #fff; border: 2px solid #8c8c8c; }
+.fc-legend .lg.d::before { background: #fff; border: 2px solid #c9a227; transform: rotate(45deg) scale(.8); }
+.fc-legend .lg.e::before { background: #fff; border: 2px solid #c0392b; border-radius: 6px; }
+
+.flow { list-style: none; margin: 0; padding: 0; }
+.flow > li { position: relative; }
+.flow > li + li { margin-top: 20px; }
+.flow > li + li::before { content: ""; position: absolute; top: -17px; left: 50%; width: 2px; height: 11px; margin-left: -1px; background: var(--muted); }
+.flow > li + li::after { content: ""; position: absolute; top: -7px; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--muted); }
+.fn { border: 1px solid var(--border); border-left: 4px solid var(--screen); border-radius: 6px; padding: 6px 10px; background: var(--surface); font-size: 13px; }
+.fn > b { display: inline-block; font-size: 11px; padding: 0 6px; margin-right: 6px; border-radius: 3px; color: #fff; background: var(--screen); }
+.fn.p { border-left-color: var(--player); } .fn.p > b { background: var(--player); }
+.fn.y { border-left-color: var(--you); } .fn.y > b { background: var(--you); }
+.fn.r { border-left-color: var(--result); } .fn.r > b { background: var(--result); }
+.fq { display: table; margin: 0 auto; border: 1px dashed var(--accent); border-radius: 999px; padding: 3px 14px; font-weight: 600; font-size: 13px; background: var(--surface); }
+.fbs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.fl { text-align: center; font-size: 12px; font-weight: 700; color: var(--accent2); margin-bottom: 6px; }
+
+
+.anim .stage-note { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.anim .cap { min-height: 3.2em; margin: 10px 0 8px; font-size: 15.5px; line-height: 1.6; color: var(--text); }
+.anim .ctrls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ctl { border-radius: 6px; font-size: 12.5px; padding: 2px 10px; }
+.ctl:disabled { opacity: .4; cursor: default; }
+.cnt { color: var(--muted); font-size: 12px; margin-left: auto; }
+.anim-na { padding: 24px 12px; color: var(--text2); text-align: center; }
+
+
+.anim .scr { position: relative; overflow: hidden; border-radius: 6px; background: #e9e9ec; }
+.anim .prog { height: 3px; margin: 0 0 8px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.anim .prog i { display: block; width: 0; height: 100%; background: var(--accent); }
+.rs { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; align-items: stretch; background: #e9e9ec;
+  color: #1d2b46; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; font-size: 14px; line-height: 1.5; text-align: left; }
+.rs-btn { display: inline-block; position: relative; padding: 7px 15px; font-size: 12px; line-height: 1; border-radius: 3px; border: 1px solid #dcdfe6;
+  background: #1779da; color: #fff; white-space: nowrap; vertical-align: middle; }
+.rs-btn + .rs-btn { margin-left: 10px; }
+.rs-btn.t-primary { background: #0f3c9e; border-color: #152042; }
+.rs-btn.t-success { background: #67c23a; border-color: #67c23a; }
+.rs-btn.t-danger { background: #f56c6c; border-color: #f56c6c; }
+.rs-btn.t-warning { background: #e6a23c; border-color: #e6a23c; }
+.rs-btn.t-warning.dis { background: #f3d19e; border-color: #f3d19e; }
+.rs-tbtn { display: inline-block; position: relative; padding: 7px 0; font-size: 12px; line-height: 1; color: #152042; }
+.rs-tbtn + .rs-tbtn { margin-left: 10px; }
+
+.rs .m-hit { outline: 3px solid #ff2d6f; outline-offset: 2px; box-shadow: 0 0 0 7px rgba(255,45,111,.28); }
+.rs .m-hit::after { content: none; }
+.rs-ptr { position: absolute; z-index: 60; width: 62px; height: 80px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+.rs-ptr.dn { animation: rs-bob-dn 3.2s ease-in-out infinite; }
+.rs-ptr.up { animation: rs-bob-up 3.2s ease-in-out infinite; }
+.rs-ptr.up svg { transform: rotate(180deg); }
+.rs-ptr.rt svg { transform: rotate(-90deg); }
+.rs-ptr.lf svg { transform: rotate(90deg); }
+.rs-ptr.rt { animation: rs-bob-rt 3.2s ease-in-out infinite; }
+.rs-ptr.lf { animation: rs-bob-lf 3.2s ease-in-out infinite; }
+@keyframes rs-bob-rt { 50% { transform: translateX(10px); } }
+@keyframes rs-bob-lf { 50% { transform: translateX(-10px); } }
+@keyframes rs-bob-dn { 50% { transform: translateY(10px); } }
+.rs-ptr path { fill: #ff2d6f; }
+.rs-ptr.look path { fill: #f5a623; }
+.rs-spot { position: absolute; z-index: 40; border-radius: 6px; box-shadow: 0 0 0 4000px rgba(0,0,0,.55); pointer-events: none; }
+.rs-lookbox { position: absolute; z-index: 30; border: 3px dashed #f5a623; border-radius: 6px; box-shadow: 0 0 0 3px rgba(245,166,35,.22); pointer-events: none; }
+.rs-lookno { position: absolute; z-index: 35; width: 28px; height: 28px; border-radius: 50%; background: #f5a623; color: #1b1b1b;
+  font-size: 17px; font-weight: 800; line-height: 28px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.45); pointer-events: none; }
+.rs-seltext { background: #b4d5fe; }
+.rs-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 1px; vertical-align: text-bottom; background: #000; animation: rs-blink 1s step-end infinite; }
+@keyframes rs-blink { 50% { opacity: 0; } }
+.anim .stage-note .lg-look { color: #f5a623; }
+.anim .stage-note .lg-hit { color: #ff5c8a; }
+@keyframes rs-bob-up { 50% { transform: translateY(-10px); } }
+.m-hit { outline: 2px solid #ff3d7f; outline-offset: 2px; animation: m-pulse 1s ease-in-out infinite; }
+.m-hit::after { content: "👆"; position: absolute; right: -8px; bottom: -15px; font-size: 14px; }
+@keyframes m-pulse { 50% { outline-color: rgba(255,61,127,.25); } }
+@keyframes m-ring { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .m-hit, .rs-bellnote, .rs-ptr { animation: none !important; } html { scroll-behavior: auto; } }
+
+
+@media (max-width: 900px) {
+  .tl { grid-template-columns: minmax(0, 1fr); }
+  .tl-row:nth-child(odd) { border-right: 0; }
+  .tl-row:nth-last-child(-n+2) { border-bottom: 1px solid var(--border); }
+  .tl-row:last-child { border-bottom: 0; }
+}
+@media (max-width: 640px) {
+  .tl-row { grid-template-columns: minmax(0, 1fr); }
+  .tl-row > strong { padding-bottom: 0; }
+  .fbs { grid-template-columns: 1fr; }
+  .themebtn { margin-left: 0; }
+}
+
+
+
+.viewbtns { display: flex; gap: 6px; }
+
+
+.rs { display: block; min-height: 560px; background: #fff; }
+.rp { width: 1290px; padding: 12px 12px 16px; background: #fff; color: #1d2b46; font-size: 14px; }
+.rp-tabs { display: flex; border-bottom: 1px solid #e4e7ed; margin-bottom: 12px; }
+.rp-tabs .nav { display: flex; border: 1px solid #e4e7ed; border-bottom: none; border-radius: 4px 4px 0 0; }
+.rp-tab { position: relative; height: 40px; line-height: 40px; padding: 0 20px; color: #303133; font-weight: 500; }
+.rp-tab + .rp-tab { border-left: 1px solid #e4e7ed; }
+.rp-tab.act { color: #152042; background: #fff; }
+.rp-tab.act::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: #fff; }
+.rp-row { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; margin-bottom: 8px; }
+.rp-in { display: inline-flex; align-items: center; height: 36px; padding: 0 10px; border: 1px solid #b1b5be; border-radius: 4px; background: #fff;
+  color: #606266; font-size: 14px; white-space: nowrap; }
+.rp-in.ph { color: #c0c4cc; }
+.rp-in .ic { color: #c0c4cc; margin-right: 6px; font-size: 13px; }
+.rp-in .ar { margin-left: auto; padding-left: 8px; color: #c0c4cc; font-size: 11px; }
+.rp-in.date { width: 130px; }
+.rp-in.num { width: 54px; }
+.rp-in.sel { width: 290px; height: 32px; font-size: 13px; }
+.rp-in.dis { background: #f5f7fa; color: #c0c4cc; }
+.rp-in.gsel { width: 70px; }
+.rp-in.kw { width: 180px; }
+.rp-dash { color: #606266; margin: 0 2px; }
+.rp-btn { display: inline-block; padding: 7px 10px; font-size: 14px; line-height: 14px; border-radius: 4px; border: 1px solid #dcdfe6;
+  background: #1779da; color: #fff; white-space: nowrap; }
+.rp-btn.big { padding: 10px 20px; }
+.rp-btn.small { padding: 9px 15px; font-size: 12px; line-height: 12px; border-radius: 3px; }
+.rp-btn.prim { background: #0f3c9e; border-color: #152042; }
+.rp-btn.plain { background: #e8e9ec; border-color: #a1a6b3; color: #152042; padding: 7px 15px; font-size: 12px; line-height: 12px; border-radius: 3px; }
+.rp-ck { display: inline-flex; align-items: center; margin: 0 10px 0 6px; color: #606266; white-space: nowrap; }
+.rp-ck i { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border: 1px solid #dcdfe6; border-radius: 2px; background: #fff;
+  color: #fff; font-size: 11px; line-height: 12px; text-align: center; font-style: normal; }
+.rp-ck.on { color: #152042; }
+.rp-ck.on i { background: #152042; border-color: #152042; }
+.rp-hint { margin: 0 0 8px; padding: 8px 12px; border-radius: 4px; background: #ecf5ff; color: #606266; font-size: 13px; line-height: 1.7; }
+.rp-hint b { color: #303133; }
+
+
+.rp-tb { border: 1px solid #ebeef5; }
+.rp-tr { display: flex; border-bottom: 1px solid #ebeef5; }
+.rp-tr:last-child { border-bottom: none; }
+.rp-th, .rp-td { flex: none; padding: 8px 10px; box-sizing: border-box; }
+.rp-th { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #2e3544; font-weight: 700; text-align: center; line-height: 18px; }
+.rp-th .sub { font-size: 11px; font-weight: 400; color: #909399; }
+.rp-th .ii { display: inline-block; width: 12px; height: 12px; margin-left: 3px; border-radius: 50%; background: #909399; color: #fff;
+  font-size: 9px; line-height: 12px; text-align: center; font-weight: 700; vertical-align: 1px; }
+.rp-td { display: flex; align-items: center; color: #1d2b46; line-height: 1.5; }
+.rp-td > div { width: 100%; }
+.rp-td.c { justify-content: center; text-align: center; }
+.rp-td.ex { color: #666; font-size: 12px; }
+.c-ex { width: 36px; } .c-pl { width: 110px; } .c-msg { width: 200px; } .c-rep { width: 290px; } .c-dec { width: 350px; } .c-cs { width: 180px; } .c-st { width: 100px; }
+.rp-empty { padding: 26px 0; text-align: center; color: #909399; }
+.rp .muted { color: #909399; font-size: 12px; }
+.rp .err { color: #f56c6c; }
+.rp-msg { white-space: pre-wrap; word-break: break-word; }
+.rp-reply { padding: 4px 0; border-top: 1px dashed #ebeef5; }
+.rp-reply:first-child { border-top: none; }
+.rp-more { display: inline-block; margin-top: 4px; color: #409eff; }
+.rp-dl { font-size: 12px; margin-top: 2px; }
+.rp-dl.k-no { color: #f56c6c; } .rp-dl.k-unknown { color: #e6a23c; } .rp-dl.k-yes, .rp-dl.k-solved { color: #909399; }
+.rp-ns { margin-bottom: 6px; }
+.rp-ok { margin-top: 4px; padding: 2px 6px; border-radius: 3px; background: #f0f9eb; color: #67c23a; }
+.rp-ng { margin-top: 4px; padding: 2px 6px; border-radius: 3px; background: #fef0f0; color: #f56c6c; }
+.rp-ok .rp-msg, .rp-ng .rp-msg { color: inherit; }
+.rp-cs .rp-btn { margin-top: 4px; }
+.rp-stage { display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 11px; line-height: 18px; background: #f0f2f5; color: #606266; }
+.rp-stage.st-stage1 { background: #ecf5ff; color: #409eff; }
+.rp-stage.st-stage23 { background: #f0f9eb; color: #67c23a; }
+
+
+.rp-mask { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 20; background: rgba(0,0,0,.5); }
+.rs-dlgbox { position: absolute; z-index: 25; left: 50%; top: 40px; width: 560px; margin-left: -280px; background: #fff; border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.3); color: #606266; font-size: 14px; }
+.rs-dlgbox .hd { position: relative; padding: 20px 20px 10px; font-size: 18px; line-height: 24px; color: #303133; }
+.rs-dlgbox .hd .x { position: absolute; right: 20px; top: 20px; font-size: 14px; color: #909399; }
+.rs-dlgbox .bd { padding: 16px 20px 6px; }
+.rs-dlgbox .ft { padding: 10px 20px 20px; text-align: right; }
+.rs-dlgbox .ft .rp-btn + .rp-btn { margin-left: 10px; }
+.rp-gap { margin-top: 8px; }
+.rp-fi { display: flex; align-items: flex-start; margin-top: 14px; }
+.rp-fi > label { flex: none; width: 80px; padding-right: 12px; text-align: right; line-height: 32px; color: #606266; }
+.rp-radio { display: inline-flex; align-items: center; height: 32px; margin-right: 26px; color: #606266; }
+.rp-radio i { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border: 1px solid #dcdfe6; border-radius: 50%; background: #fff; position: relative; }
+.rp-radio.on { color: #152042; }
+.rp-radio.on i { border-color: #152042; background: #152042; }
+.rp-radio.on i::after { content: ""; position: absolute; left: 4px; top: 4px; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+.rp-ta { position: relative; flex: 1; min-height: 74px; padding: 5px 15px 20px; border: 1px solid #b1b5be; border-radius: 4px; color: #606266; white-space: pre-wrap; }
+.rp-ta .ph { color: #c0c4cc; }
+.rp-ta .wc { position: absolute; right: 10px; bottom: 3px; font-size: 12px; color: #909399; }
+
+
+.rp-toast { position: absolute; z-index: 30; left: 50%; top: 14px; width: 220px; margin-left: -110px; padding: 10px 15px; border: 1px solid #e1f3d8; border-radius: 4px;
+  background: #f0f9eb; color: #67c23a; font-size: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.rp-toast b { display: inline-block; width: 16px; height: 16px; margin-right: 8px; border-radius: 50%; background: #67c23a; color: #fff; font-size: 11px; line-height: 16px; text-align: center; }
+
+
+.rp-logbar { margin-bottom: 10px; }
+.c-lex { width: 36px; } .c-lacc { width: 110px; } .c-lsum { width: 640px; } .c-lres { width: 90px; } .c-ldate { width: 110px; } .c-ltime { width: 100px; }
+
+
+.matrix td.need { color: var(--danger); font-weight: 700; }
+.matrix td.ok { color: var(--result); }
+.matrix .code { color: var(--muted); font-size: 12px; }
+.ext { white-space: nowrap; }
+</style>
+</head>
+<body data-view="stage">
+
+<div class="topbar">
+  <button type="button" class="oltoggle" id="oltoggle" aria-controls="outline" aria-expanded="false">☰ 目錄</button>
+  <a class="brand" href="#toc">AI客服審查報表說明書</a>
+  <div class="viewbtns" role="group" aria-label="切換頁面">
+    <button type="button" class="viewbtn" data-view="overview" aria-pressed="false">總覽說明</button>
+    <button type="button" class="viewbtn" data-view="stage" aria-pressed="true">八個情境</button>
+  </div>
+  <button type="button" class="themebtn" id="themebtn">切換淺色</button>
+</div>
+
+<nav class="outline" id="outline" aria-label="目錄">
+  <div class="ol-head"><span>目錄</span><button type="button" class="ol-close" id="olclose" aria-label="收合目錄" title="收合目錄">«</button></div>
+  <div class="ol-scroll">
+    <a class="ol-page" href="#overview">總覽說明</a>
+    <div class="ol-grp">
+      <button type="button" aria-expanded="true">開始之前</button>
+      <ul>
+        <li><a href="#toc">遇到什麼狀況？</a></li>
+      </ul>
+    </div>
+    <div class="ol-grp">
+      <button type="button" aria-expanded="true">八個情境</button>
+      <ul>
+        <li><a href="#query"><span class="no">①</span>一般查詢</a></li>
+        <li><a href="#turn"><span class="no">②</span>轉人工</a></li>
+        <li><a href="#multiq"><span class="no">③</span>多問一答</a></li>
+        <li><a href="#multi"><span class="no">④</span>一問多回</a></li>
+        <li><a href="#takeover"><span class="no">⑤</span>客服接手</a></li>
+        <li><a href="#failed"><span class="no">⑥</span>送出失敗怎麼補</a></li>
+        <li><a href="#flood"><span class="no">⑦</span>洗版</a></li>
+        <li><a href="#sending"><span class="no">⑧</span>處理中</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<div class="ol-backdrop" id="olbackdrop"></div>
+<button type="button" class="ol-handle" id="olhandle" aria-label="展開目錄" title="展開目錄">» 目錄</button>
+
+<div class="wrap">
+
+<h1>AI客服審查報表說明書</h1>
+<div class="meta">撰寫日期 2026-11-27　·　作品集展示版（去識別化）</div>
+
+<div class="box warn">
+  <ul>
+    <li><b>作品集展示版。</b>這是我替客服主管寫的報表說明書，原本放在公司內部的共用磁碟。這一版拿掉了內部系統名稱、資料表與欄位名稱；玩家、客服的名字和對話內容本來就是編的。</li>
+    <li>模擬動畫照後台的版型畫：按鈕的文字、顏色、位置和先後順序都跟實際畫面一樣。報表欄位很多，動畫只畫跟這段有關的幾欄。流程圖是簡化過的示意。</li>
+    <li>客服那邊怎麼操作，看<a class="ext" href="operator-guide.html">線上客服 AI 操作說明書</a>。這份只講報表怎麼看、看到什麼要做什麼。</li>
+  </ul>
+</div>
+
+<div class="v-overview">
+<h2 id="overview" style="margin:26px 0 8px">總覽說明：報表上看到什麼、要不要處理</h2>
+<p style="margin:0 0 8px">報表上大部分的灰字都是正常流程。<b>要處理的只有一種：處置寫「送出失敗」、回應內容是紅字的。</b></p>
+
+<h3 style="margin:18px 0 6px">處置／原因欄</h3>
+<p class="src" style="margin:0 0 6px">由常見排到少見。</p>
+<table class="matrix">
+  <thead><tr><th>處置欄寫的（照畫面）</th><th>這是什麼</th><th>要不要處理</th><th>線上客服那邊（操作說明書）</th></tr></thead>
+  <tbody>
+    <tr><th>已送出給玩家</th><td>AI 直接回了玩家</td><td class="ok">不用</td><td><a class="ext" href="operator-guide.html#apply">①一般流程</a>（階段2／3）</td></tr>
+    <tr><th>—、階段一不記錄每則的處置、「某天之前沒有記錄處置」</th><td>階段一 AI 只產草稿、客服看過才送，不記錄每一則的處置；或那天以前還沒開始記</td><td class="ok">不用</td><td><a class="ext" href="operator-guide.html#apply">①一般流程</a>（階段1）</td></tr>
+    <tr><th>轉人工</th><td>AI 沒回，交給客服。下面灰字寫原因：命中關鍵字、洗版、引擎判需人工、引擎無回應、缺少判斷依據、客服接手</td><td class="ok">不用（線上客服那邊標「需人工」，由客服回）</td><td><a class="ext" href="operator-guide.html#tohuman">④轉人工</a>、<a class="ext" href="operator-guide.html#flood">⑨防洗版</a>；原因的意思看<a href="#turn">②</a>，洗版看<a href="#flood">⑦</a></td></tr>
+    <tr><th>被後續訊息合併，AI 未產稿</th><td>玩家連續快打，這一則併到後面那則一起回；回應內容看得到那次的回覆</td><td class="ok">不用</td><td><a class="ext" href="operator-guide.html#merge">⑧連續快打的合併等待</a>；報表上的樣子看<a href="#multiq">③</a></td></tr>
+    <tr><th>已被接手，AI 未產稿</th><td>客服已經按了「轉人工輸入」，AI 就不回這一則</td><td class="ok">不用</td><td><a class="ext" href="operator-guide.html#tohuman">④轉人工</a>；報表上的樣子看<a href="#takeover">⑤</a></td></tr>
+    <tr class="danger"><th>送出失敗</th><td>AI 產生了回覆，但沒送成（送給遊戲端失敗，或送到一半出錯）。回應內容是紅字</td><td class="need">要處理，看<a href="#failed">⑥</a></td><td><a class="ext" href="operator-guide.html#tohuman">④轉人工</a>（紅色橫幅寫「AI 產生了回覆但送不出去」或「AI 服務暫時不可用」）</td></tr>
+    <tr><th>已處理</th><td>送出失敗，但已經補處理，或系統判定已補回</td><td class="ok">不用</td><td>—</td></tr>
+    <tr><th>處理中，已佔位尚未確認送出結果</th><td>AI 正在送，還沒收到結果</td><td>過一下再查一次</td><td>看<a href="#sending">⑧</a></td></tr>
+    <tr><th>判定洗版，AI 未產稿</th><td>2026-11-18 以前的洗版紀錄才有；之後的洗版改寫「轉人工」、原因「洗版」</td><td class="ok">不用</td><td><a class="ext" href="operator-guide.html#flood">⑨防洗版</a></td></tr>
+  </tbody>
+</table>
+
+<h3 style="margin:18px 0 6px">補處理欄（只有送出失敗的訊息有）</h3>
+<table class="matrix">
+  <thead><tr><th>補處理欄寫的</th><th>怎麼來的</th><th>要不要處理</th></tr></thead>
+  <tbody>
+    <tr class="danger"><th>🔴 未處理</th><td>沒人標過，而且之後查不到客服回過這位玩家；或客服按「補處理」標了未處理</td><td class="need">要處理，看<a href="#failed">⑥</a></td></tr>
+    <tr><th>✅ 已補回</th><td>沒人標過，系統看到之後有<b>客服</b>回過這位玩家，自動判的（AI 回下一句不算）</td><td class="ok">不用</td></tr>
+    <tr><th>✅ 已補處理</th><td>客服按「補處理」標的，下面有說明、帳號、時間</td><td class="ok">不用</td></tr>
+    <tr><th>—</th><td>不是送出失敗的訊息</td><td class="ok">不用</td></tr>
+  </tbody>
+</table>
+
+<h3 style="margin:18px 0 6px">回應內容欄的顏色</h3>
+<ul>
+  <li><b>紅字只有一種：</b>「⚠ AI 本來要送這一句，系統回報送出失敗」，而且還沒處理。處理過（已補處理、已補回）就變灰字。</li>
+  <li>紅字下面一行說玩家看到了沒：紅色「遊戲端明確回報失敗 ⇒ 玩家確定沒看到這一句」、橘色「連不上或逾時 ⇒ 我方不知道玩家有沒有看到這一句」、灰色「這一句其實已經送到玩家手上了，只是後台沒留下訊息紀錄」。</li>
+  <li>其他灰字（「之後查不到任何回覆」等）是說明，不是錯誤。</li>
+</ul>
+<div class="src">依據：後台「AI客服審查報表」頁的處置、原因、送達說明文字（照抄）。後台改字的話這兩張表要一起改。</div>
+</div>
+
+<div class="v-stage">
+<h2 id="toc" style="scroll-margin-top:60px;margin:22px 0 0">遇到什麼狀況？</h2>
+<div class="toc">
+  <a class="card" href="#query"><span class="no">①</span><span class="nm">一般查詢</span><span class="when">想看 AI 回了玩家什麼、哪幾則要處理</span></a>
+  <a class="card" href="#turn"><span class="no">②</span><span class="nm">轉人工</span><span class="when">處置寫「轉人工」，想知道原因代表什麼</span></a>
+  <a class="card" href="#multiq"><span class="no">③</span><span class="nm">多問一答</span><span class="when">好幾列的回應內容是同一則回覆</span></a>
+  <a class="card" href="#multi"><span class="no">④</span><span class="nm">一問多回</span><span class="when">回應內容寫「之後又回了 N 則」</span></a>
+  <a class="card" href="#takeover"><span class="no">⑤</span><span class="nm">客服接手</span><span class="when">處置寫「已被接手」或原因「客服接手」</span></a>
+  <a class="card" href="#failed"><span class="no">⑥</span><span class="nm">送出失敗怎麼補</span><span class="when">處置「送出失敗」，回應內容紅字</span></a>
+  <a class="card" href="#flood"><span class="no">⑦</span><span class="nm">洗版</span><span class="when">同一位玩家連發，處置寫「轉人工」原因「洗版」</span></a>
+  <a class="card" href="#sending"><span class="no">⑧</span><span class="nm">處理中</span><span class="when">處置寫「處理中」</span></a>
+</div>
+
+
+<section class="sec" id="query">
+  <div class="sec-head"><h2><span class="no">①</span>一般查詢</h2><span></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="query"></div><div class="fc-legend"><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="query"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div class="tl-row"><strong>什麼時候用</strong><div><p>打開報表。想看 AI 回了玩家什麼、哪幾則轉給客服、哪幾則要補處理。</p></div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div><ul>
+        <li>一打開就自動查今天（00:00:00 到 23:59:59）。</li>
+        <li>一列是一則玩家訊息，新的在上面。</li>
+        <li>回應內容：之後回給玩家的話，每一則都寫時間和誰回的（AI客服，或客服的帳號）。</li>
+        <li>處置／原因：AI 怎麼處理這一則。各種處置的意思看「總覽說明」。</li>
+        <li>階段：這一則當時 AI 怎麼運作。階段一＝AI 只產草稿、客服看過才送；階段二／三＝AI 自己回。滑鼠移到上面有說明。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul>
+        <li>只看某位玩家：左邊選 GUID 或角色名稱再輸入。角色名稱要打完整，不能只打一部分。</li>
+        <li>灰字的處置都是正常流程，不用處理。</li>
+        <li>紅字的「送出失敗」要處理，看 <a href="#failed">⑥</a>。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>做完之後會怎樣</strong><div><p>只是查看，不會改到任何資料。</p></div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="turn">
+  <div class="sec-head"><h2><span class="no">②</span>轉人工</h2><span></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="turn"></div><div class="fc-legend"><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="turn"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div class="tl-row"><strong>怎麼知道遇到了</strong><div><p>處置寫「轉人工」，下面灰字是原因。</p></div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div><ul><li>AI 沒回這一則，交給客服。原因有這幾種：<ul><li>命中關鍵字：玩家訊息有儲值、退款、補償、申訴、檢舉、被盜、凍結等字眼，AI 不去回</li><li>引擎判需人工：AI 判斷這題要人處理</li><li>引擎無回應：AI 服務出問題，沒拿到回覆</li><li>缺少判斷依據：AI 回傳的結果看不懂，保險起見交給人</li><li>客服接手：見 <a href="#takeover">⑤</a>；洗版：見 <a href="#flood">⑦</a></li></ul></li><li>線上客服那邊：這通標「需人工」，紅色橫幅寫原因（見<a class="ext" href="operator-guide.html#tohuman">操作說明書④</a>）。</li><li>回應內容是之後客服回的話；還沒人回就寫「之後查不到任何回覆」。</li></ul></div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul><li>轉人工不是送出失敗，補處理欄是「—」，報表上不用按任何東西。</li><li>回應內容寫「之後查不到任何回覆」：還沒有人回這位玩家，到線上客服處理（見<a class="ext" href="operator-guide.html#tohuman">操作說明書④</a>）。</li></ul></div></div>
+      <div class="tl-row"><strong>做完之後會怎樣</strong><div><p>只是查看，不會改到任何資料。</p></div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="multiq">
+  <div class="sec-head"><h2><span class="no">③</span>多問一答</h2><span></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="multiq"></div><div class="fc-legend"><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="multiq"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div class="tl-row"><strong>怎麼知道遇到了</strong><div><p>同一位玩家連續好幾列，回應內容都是同一則回覆（時間一樣）。</p></div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div><ul><li>玩家把一句話拆成好幾則送，AI 先等玩家停手，再一次回覆，涵蓋這幾句。</li><li>前面幾則的處置寫「被後續訊息合併，AI 未產稿」，最後一則寫「已送出給玩家」。</li><li>報表一列是一則玩家訊息，所以同一則回覆會在這幾列各出現一次。</li></ul></div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul><li>正常流程，不用處理。</li><li>要知道 AI 回了幾次，看回覆的時間：時間一樣就是同一則，不是回了好幾次。</li><li>線上客服那邊的樣子，看<a class="ext" href="operator-guide.html#merge">操作說明書⑧</a>。</li></ul></div></div>
+      <div class="tl-row"><strong>做完之後會怎樣</strong><div><p>只是查看，不會改到任何資料。</p></div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="multi">
+  <div class="sec-head"><h2><span class="no">④</span>一問多回</h2><span></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="multi"></div><div class="fc-legend"><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="multi"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div class="tl-row"><strong>怎麼知道遇到了</strong><div><p>回應內容下面寫「▸ 之後又回了 N 則」：玩家問一次，之後回了好幾則。</p></div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div><ul>
+        <li>玩家連續的幾則訊息，和後面連續的回覆算成一組。</li>
+        <li>回應內容只先顯示第一則，其餘收起來。</li>
+        <li>客服送的那一則後面會標記，看客服有沒有照 AI 的草稿送：<ul>
+          <li>「AI 原話」：套用 AI 草稿，一字沒改</li>
+          <li>「客服改寫過」：套用之後改過字</li>
+          <li>「未套用草稿」：客服自己打，沒用 AI 的句子（AI 那時沒產出草稿的話寫「未套用草稿（引擎失敗）」）</li>
+          <li>「改沒改字：無記錄」：查不到有沒有改過</li>
+        </ul></li>
+        <li>AI 自己送的那則不標。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul>
+        <li>點「▸ 之後又回了 N 則」看後面幾則，看完點「▾ 收起」。</li>
+        <li>第一則常常是「請稍等」，答案在後面幾則，要展開看完再判斷回得對不對。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>做完之後會怎樣</strong><div><p>展開、收起只是換個方式看，不會改到任何資料。</p></div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="takeover">
+  <div class="sec-head"><h2><span class="no">⑤</span>客服接手</h2><span></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="takeover"></div><div class="fc-legend"><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="takeover"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div class="tl-row"><strong>怎麼知道遇到了</strong><div><p>處置寫「已被接手，AI 未產稿」，或「轉人工」＋原因「客服接手」。</p></div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div><ul><li>客服按了「轉人工輸入」、正在回這位玩家，AI 就不回這一則：<ul><li>還沒產草稿就發現：寫「已被接手，AI 未產稿」</li><li>草稿產好了、要送之前才發現客服已經在回：草稿丟掉不送，寫「轉人工」、原因「客服接手」。回應內容用灰字列出那句沒送的草稿</li></ul></li><li>回應內容是客服回的話。</li></ul></div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul><li>正常流程，補處理欄是「—」，不用處理。</li><li>客服按「交還 AI」或「結束對話」之後，AI 才會回來（見<a class="ext" href="operator-guide.html#tohuman">操作說明書④</a>）。</li></ul></div></div>
+      <div class="tl-row"><strong>做完之後會怎樣</strong><div><p>只是查看，不會改到任何資料。</p></div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="failed">
+  <div class="sec-head"><h2><span class="no">⑥</span>送出失敗怎麼補</h2><span></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="failed"></div><div class="fc-legend"><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="failed"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div class="tl-row"><strong>怎麼知道遇到了</strong><div><p>處置寫「送出失敗」，回應內容是紅字「⚠ AI 本來要送這一句，系統回報送出失敗」，補處理欄寫「🔴 未處理」。</p></div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div><ul>
+        <li>AI 產生了回覆，但沒送成（送給遊戲端失敗，或送到一半出錯）。這一句不在對話紀錄裡，只有報表看得到。</li>
+        <li>線上客服那邊：這通標「需人工」，紅色橫幅寫原因（見<a class="ext" href="operator-guide.html#tohuman">操作說明書④</a>）。</li>
+        <li>紅字下面一行說玩家看到了沒：確定沒看到（紅）、不知道（橘）、其實送到了（灰）。</li>
+        <li>之後有客服回過這位玩家，系統自動判「已補回」；用系統信、遊戲內補發補的，系統看不到。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul>
+        <li>先勾「只看未處理的失敗」，按 <kbd>查詢</kbd>，找出還沒處理的（處置選「送出失敗」也一樣）。</li>
+        <li>在線上客服回這位玩家：回完按 <kbd>查詢</kbd>，系統自動判「已補回」，這一則就不再列出來，不用另外按補處理。</li>
+        <li>用系統信、遊戲內補發，或確定玩家其實有收到：按 <kbd>補處理</kbd>，選「已補處理」，寫說明，按 <kbd>確定</kbd>。</li>
+        <li>說明必填，最多 500 字。寫怎麼補的，或為什麼不用補。</li>
+        <li class="dont">用系統信、遊戲內補發補了卻沒按補處理，這一則會留在「未處理」。</li>
+        <li>看不到 <kbd>補處理</kbd> 按鈕：你沒有這一頁的編輯權限，請有權限的人處理。</li>
+      </ul></div></div>
+      <div class="tl-row"><strong>做完之後會怎樣</strong><div><ul>
+        <li>補處理欄變「✅ 已補處理」＋說明、帳號、時間（或「✅ 已補回」）。</li>
+        <li>處置變「已處理」，回應內容的紅字變灰。</li>
+        <li>「只看未處理的失敗」不再列出這一則（要按 <kbd>查詢</kbd> 重查才會更新）。</li>
+        <li>每次按補處理的 <kbd>確定</kbd>，報表上方「操作紀錄」頁籤多一筆。</li>
+      </ul></div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="flood">
+  <div class="sec-head"><h2><span class="no">⑦</span>洗版</h2><span></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="flood"></div><div class="fc-legend"><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="flood"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div class="tl-row"><strong>怎麼知道遇到了</strong><div><p>同一位玩家連續好幾列同樣的話，處置寫「轉人工」、原因「洗版」。</p></div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div><ul><li>玩家短時間內連發超過門檻（60 秒內超過 10 則<span class="adj">測試環境目前的值，可調整，以設定頁為準</span>），超過的那幾則 AI 不回，處置寫「轉人工」、原因「洗版」。</li><li>連發得太快的，前面幾則會併到後面一起處理，寫「被後續訊息合併」。</li><li>線上客服那邊：這通標「需人工」，只在剛超過門檻那一則響一次提示音（見<a class="ext" href="operator-guide.html#flood">操作說明書⑨</a>）。</li><li>玩家慢下來再發一句，AI 自動恢復，一次回覆，連同前面沒回的一起看；所以洗版那幾列的回應內容是同一則回覆。</li></ul></div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul><li>報表上不用處理：洗版不是送出失敗，補處理欄是「—」。</li><li>玩家當下要不要有人回，是線上客服那邊的事，看<a class="ext" href="operator-guide.html#flood">操作說明書⑨</a>。</li><li>2026-11-18 以前的洗版紀錄，處置寫「判定洗版，AI 未產稿」，意思一樣。</li></ul></div></div>
+      <div class="tl-row"><strong>做完之後會怎樣</strong><div><p>只是查看，不會改到任何資料。</p></div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="sending">
+  <div class="sec-head"><h2><span class="no">⑧</span>處理中</h2><span></span><a class="top" href="#toc">回目錄 ↑</a></div>
+  <div class="block">
+    <div class="media">
+      <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" data-tab="anim" aria-selected="true">模擬動畫</button><button type="button" class="tab" role="tab" data-tab="flow" aria-selected="false">流程圖</button><button type="button" class="tab" role="tab" data-tab="text" aria-selected="false">情境說明</button></div>
+      <div class="pane" data-pane="flow" hidden><div class="fc-fit" data-fc="sending"></div><div class="fc-legend"><span class="lg p">你要做的</span><span class="lg c">畫面變化</span><span class="lg d">判斷</span><span class="lg e">結果</span></div></div>
+      <div class="pane anim" data-pane="anim" data-anim="sending"></div>
+      <div class="pane" data-pane="text" hidden><div class="tl">
+      <div class="tl-row"><strong>怎麼知道遇到了</strong><div><p>處置寫「處理中，已佔位尚未確認送出結果」，回應內容用灰字寫「AI 正在送這一句，還沒收到結果」。</p></div></div>
+      <div class="tl-row"><strong>系統自己做了什麼</strong><div><ul><li>AI 已經產好回覆，正在送給遊戲端，還沒收到結果。</li><li>通常幾秒內就會變成「已送出給玩家」或「送出失敗」。</li></ul></div></div>
+      <div class="tl-row"><strong>我該做／不該做</strong><div><ul><li>過一下再按 <kbd>查詢</kbd>。</li><li>變成「送出失敗」的話，照 <a href="#failed">⑥</a> 處理。</li></ul></div></div>
+      <div class="tl-row"><strong>做完之後會怎樣</strong><div><p>只是查看，不會改到任何資料。</p></div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+</div>
+</div>
+
+<button type="button" class="totop" id="totop" aria-label="回到頂端" title="回到頂端">↑</button>
+
+<script>
+(function() {
+  "use strict";
+  var STAGE = 0;
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function clone(o) {
+    return o == null ? o : JSON.parse(JSON.stringify(o));
+  }
+  var NAME = { A: "阿福來了#2731", B: "小魚兒#5508", C: "夜貓子#3390", D: "大熊來了#1024", E: "阿月#6610", F: "阿貓#7788", G: "小樹#4402" };
+  var ACC = "cs8801";
+  var DEC = {
+    sending: "處理中，已佔位尚未確認送出結果",
+    sent: "已送出給玩家",
+    to_human: "轉人工",
+    failed: "送出失敗",
+    solved: "已處理",
+    skipped_takeover: "已被接手，AI 未產稿",
+    skipped_duplicate: "被後續訊息合併，AI 未產稿",
+    skipped_rate_limited: "判定洗版，AI 未產稿"
+  };
+  var RSN = {
+    needs_human: "引擎判需人工",
+    signal_missing: "缺少判斷依據",
+    keyword: "命中關鍵字",
+    rate_limited: "洗版",
+    engine_down: "引擎無回應",
+    takeover: "客服接手",
+    merged: "被後續訊息合併",
+    send_failed: "送給遊戲端失敗"
+  };
+  var DLV = {
+    no: "遊戲端明確回報失敗 ⇒ 玩家確定沒看到這一句",
+    unknown: "連不上或逾時 ⇒ 我方不知道玩家有沒有看到這一句",
+    yes: "這一句其實已經送到玩家手上了，只是後台沒留下訊息紀錄"
+  };
+  var HINT_UNRES = "只列「AI 送出失敗、還沒處理」的訊息（處置已鎖成送出失敗）：沒人標過而且之後查不到客服回覆的，加上客服標成未處理的。看之前要先知道兩件事：<br><b>一、「送出失敗」不等於玩家沒看到。</b>送出是先打遊戲端、成功了才寫紀錄，連不上或逾時的時候我方分不出「沒送到」跟「送到了但回應掉了」，那種每一列都會標成「我方不知道」。<br><b>二、「已補回」是系統看到之後有客服回覆自動判的</b>，不代表那則一定在補這一句；不是的話按「補處理」改成未處理。改用系統信、遊戲內補發的，這裡看不到，要自己按補處理。";
+  function code(m, v) {
+    return m[v];
+  }
+  var FC = {
+    query: {
+      n: [
+        ["a", "proc", 0, 0, "打開 AI客服審查報表"],
+        ["b", "screen", 1, 0, "自動查今天"],
+        ["c", "screen", 2, 0, "一列一則玩家訊息，新的在上面"],
+        ["d", "dec", 3, 0, "處置是紅字的「送出失敗」嗎？"],
+        ["e", "end", 3, 1, "要處理，看⑥"],
+        ["f", "end", 4, 0, "正常流程，不用處理（意思見總覽說明）"]
+      ],
+      e: [["a", "b"], ["b", "c"], ["c", "d"], ["d", "e", "是"], ["d", "f", "否"]]
+    },
+    multi: {
+      n: [
+        ["a", "screen", 0, 0, "回應內容寫「▸ 之後又回了 N 則」"],
+        ["b", "proc", 1, 0, "點「▸ 之後又回了 N 則」"],
+        ["c", "screen", 2, 0, "列出後面幾則，每則寫時間和誰回的"],
+        ["d", "dec", 3, 0, "客服那則後面有標記嗎？"],
+        ["e", "screen", 3, 1, "AI 原話／客服改寫過／未套用草稿：客服有沒有照 AI 草稿送"],
+        ["f", "end", 4, 0, "看完點「▾ 收起」"]
+      ],
+      e: [["a", "b"], ["b", "c"], ["c", "d"], ["d", "e", "有"], ["d", "f", "沒有"], ["e", "f", "", "vh"]]
+    },
+    multiq: {
+      n: [
+        ["a", "screen", 0, 0, "玩家把一句話拆成好幾則送"],
+        ["b", "screen", 1, 0, "AI 等玩家停手，一次回覆這幾句"],
+        ["c", "screen", 2, 0, "前面幾則「被後續訊息合併」，最後一則「已送出給玩家」"],
+        ["d", "screen", 3, 0, "這幾列的回應內容是同一則回覆（時間一樣）"],
+        ["e", "end", 4, 0, "正常流程，不用處理"]
+      ],
+      e: [["a", "b"], ["b", "c"], ["c", "d"], ["d", "e"]]
+    },
+    turn: {
+      n: [
+        ["a", "screen", 0, 0, "處置「轉人工」，下面灰字寫原因"],
+        ["b", "dec", 1, 0, "之後有客服回過這位玩家嗎？"],
+        ["c", "end", 2, 0, "看回應內容；報表上不用處理"],
+        ["d", "proc", 1, 1, "到線上客服回這位玩家（操作說明書④）"]
+      ],
+      e: [["a", "b"], ["b", "c", "有"], ["b", "d", "沒有"]]
+    },
+    takeover: {
+      n: [
+        ["a", "proc", 0, 0, "客服按了「轉人工輸入」，在回這位玩家"],
+        ["b", "dec", 1, 0, "AI 已經產好草稿了嗎？"],
+        ["c", "screen", 2, 0, "「已被接手，AI 未產稿」"],
+        ["d", "screen", 1, 1, "草稿丟掉不送：「轉人工」＋原因「客服接手」"],
+        ["e", "end", 3, 0, "正常流程，不用處理"]
+      ],
+      e: [["a", "b"], ["b", "c", "還沒"], ["b", "d", "好了"], ["c", "e"], ["d", "e", "", "vh"]]
+    },
+    failed: {
+      n: [
+        ["a", "proc", 0, 0, "勾「只看未處理的失敗」，按「查詢」"],
+        ["b", "screen", 1, 0, "列出還沒處理的送出失敗（紅字）"],
+        ["c", "dec", 2, 0, "在線上客服回這位玩家？"],
+        ["d", "proc", 3, 0, "回完到報表按「查詢」"],
+        ["g", "end", 4, 0, "自動「已補回」，不再列出來"],
+        ["e", "proc", 2, 1, "用系統信、遊戲內補發補，或確定玩家有收到"],
+        ["f", "proc", 3, 1, "按「補處理」，選「已補處理」，寫說明，按「確定」"],
+        ["h", "end", 4, 1, "「已補處理」＋說明，處置變「已處理」"]
+      ],
+      e: [["a", "b"], ["b", "c"], ["c", "d", "是"], ["c", "e", "否"], ["d", "g"], ["e", "f"], ["f", "h"]]
+    },
+    flood: {
+      n: [
+        ["a", "screen", 0, 0, "玩家短時間連發超過門檻"],
+        ["b", "screen", 1, 0, "超過的那幾則：處置「轉人工」、原因「洗版」"],
+        ["c", "screen", 2, 0, "線上客服那邊標「需人工」（操作說明書⑨）"],
+        ["d", "screen", 3, 0, "玩家慢下來再發一句，AI 自動恢復，一次回覆"],
+        ["e", "end", 4, 0, "報表上不用處理（不是送出失敗）"]
+      ],
+      e: [["a", "b"], ["b", "c"], ["c", "d"], ["d", "e"]]
+    },
+    sending: {
+      n: [
+        ["a", "screen", 0, 0, "處置「處理中」，回應內容灰字列出正在送的那句"],
+        ["b", "proc", 1, 0, "過一下再按「查詢」"],
+        ["c", "dec", 2, 0, "送成功了嗎？"],
+        ["d", "end", 3, 0, "「已送出給玩家」"],
+        ["e", "end", 2, 1, "「送出失敗」，照⑥處理"]
+      ],
+      e: [["a", "b"], ["b", "c"], ["c", "d", "是"], ["c", "e", "否"]]
+    }
+  };
+  var FC_CW = 250, FC_CH = 124, FC_BW = 210, FC_BH = 80, FC_DW = 220, FC_DH = 104, FC_PAD = 22;
+  var FC_STYLE = {
+    start: ["#ffffff", "#5b9e3c", 10],
+    proc: ["#ffffff", "#3f72c4", 4],
+    screen: ["#ffffff", "#8c8c8c", 4],
+    dec: ["#ffffff", "#c9a227", 0],
+    end: ["#ffffff", "#c0392b", 10]
+  };
+  function fcHtml(def) {
+    var N = {}, maxR = 0, maxC = 0;
+    def.n.forEach(function(x) {
+      var o = { id: x[0], type: x[1], r: x[2], c: x[3], text: x[4] }, d = o.type === "dec";
+      o.cx = FC_PAD + o.c * FC_CW + FC_CW / 2;
+      o.cy = FC_PAD + o.r * FC_CH + FC_CH / 2;
+      o.w = d ? FC_DW : FC_BW;
+      o.h = d ? FC_DH : FC_BH;
+      N[o.id] = o;
+      maxR = Math.max(maxR, o.r);
+      maxC = Math.max(maxC, o.c);
+    });
+    var W = FC_PAD * 2 + (maxC + 1) * FC_CW, H = FC_PAD * 2 + (maxR + 1) * FC_CH;
+    function pt(n, side) {
+      if (side === "t") return [n.cx, n.cy - n.h / 2];
+      if (side === "b") return [n.cx, n.cy + n.h / 2];
+      if (side === "l") return [n.cx - n.w / 2, n.cy];
+      return [n.cx + n.w / 2, n.cy];
+    }
+    function route(a, b, r) {
+      if (r === "up") {
+        var y = b.cy - b.h / 2 - 16;
+        return [pt(a, "t"), [a.cx, y], [b.cx, y], pt(b, "t")];
+      }
+      if (a.c === b.c) return b.r > a.r ? [pt(a, "b"), pt(b, "t")] : [pt(a, "t"), pt(b, "b")];
+      if (a.r === b.r) return b.c > a.c ? [pt(a, "r"), pt(b, "l")] : [pt(a, "l"), pt(b, "r")];
+      if (r === "vh" || a.type !== "dec") return [pt(a, "b"), [a.cx, b.cy], pt(b, b.c > a.c ? "l" : "r")];
+      var sd = b.c > a.c ? "r" : "l";
+      return [pt(a, sd), [b.cx, a.cy], pt(b, "t")];
+    }
+    var g = ['<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">'];
+    var labels = [];
+    def.e.forEach(function(x) {
+      var a = N[x[0]], b = N[x[1]], ps = route(a, b, x[3]);
+      g.push('<polyline points="' + ps.map(function(q) {
+        return q.join(",");
+      }).join(" ") + '" fill="none" stroke="#333" stroke-width="1.6"/>');
+      var e1 = ps[ps.length - 1], e0 = ps[ps.length - 2], dx = e1[0] - e0[0], dy = e1[1] - e0[1], len = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / len, uy = dy / len;
+      g.push('<polygon class="fc-arrow" points="' + [[e1[0], e1[1]], [e1[0] - ux * 10 - uy * 5, e1[1] - uy * 10 + ux * 5], [e1[0] - ux * 10 + uy * 5, e1[1] - uy * 10 - ux * 5]].map(function(q) {
+        return q.join(",");
+      }).join(" ") + '" fill="#333"/>');
+      if (x[2]) {
+        var p0 = ps[0], p1 = ps[1], horiz = p0[1] === p1[1];
+        var lx = horiz ? p0[0] + (p1[0] > p0[0] ? 8 : -8) : p0[0] + 8, ly = horiz ? p0[1] - 7 : p1[1] < p0[1] ? p0[1] - 8 : p0[1] + 18;
+        labels.push('<text x="' + lx + '" y="' + ly + '" font-size="13" font-weight="700" fill="#333" text-anchor="' + (horiz && p1[0] < p0[0] ? "end" : "start") + '" paint-order="stroke" stroke="#fff" stroke-width="4">' + esc(x[2]) + "</text>");
+      }
+    });
+    var t = [];
+    def.n.forEach(function(x) {
+      var o = N[x[0]], st = FC_STYLE[o.type];
+      if (o.type === "dec") {
+        g.push('<polygon class="fc-node" points="' + [[o.cx, o.cy - o.h / 2], [o.cx + o.w / 2, o.cy], [o.cx, o.cy + o.h / 2], [o.cx - o.w / 2, o.cy]].map(function(q) {
+          return q.join(",");
+        }).join(" ") + '" fill="' + st[0] + '" stroke="' + st[1] + '" stroke-width="2"/>');
+        t.push('<div class="fc-t" style="left:' + (o.cx - o.w * 0.33) + "px;top:" + (o.cy - o.h / 2) + "px;width:" + o.w * 0.66 + "px;height:" + o.h + 'px;font-weight:700">' + esc(o.text) + "</div>");
+      } else {
+        g.push('<rect class="fc-node" x="' + (o.cx - o.w / 2) + '" y="' + (o.cy - o.h / 2) + '" width="' + o.w + '" height="' + o.h + '" rx="' + st[2] + '" fill="' + st[0] + '" stroke="' + st[1] + '" stroke-width="2"/>');
+        t.push('<div class="fc-t" style="left:' + (o.cx - o.w / 2) + "px;top:" + (o.cy - o.h / 2) + "px;width:" + o.w + "px;height:" + o.h + 'px">' + esc(o.text) + "</div>");
+      }
+    });
+    return '<div class="fc" style="width:' + W + "px;height:" + H + 'px">' + g.join("") + labels.join("") + "</svg>" + t.join("") + "</div>";
+  }
+  function fitFc(box) {
+    var fc = box.firstElementChild;
+    if (!fc || !fc.classList.contains("fc")) {
+      box.style.height = "";
+      return;
+    }
+    var w = box.clientWidth;
+    if (!w) return;
+    var k = Math.min(1, w / fc.offsetWidth);
+    fc.style.transform = "scale(" + k + ")";
+    fc.style.left = Math.max(0, Math.floor((w - fc.offsetWidth * k) / 2)) + "px";
+    box.style.height = Math.ceil(fc.offsetHeight * k) + "px";
+  }
+  function renderFlows() {
+    Array.prototype.forEach.call(document.querySelectorAll(".fc-fit"), function(box) {
+      var def = FC[box.getAttribute("data-fc")];
+      if (def) {
+        box.innerHTML = fcHtml(def);
+        fitFc(box);
+      }
+    });
+  }
+  function RP(at, by, t, tag) {
+    return { at, by, t, tag: tag || "" };
+  }
+  function ROW(o) {
+    return {
+      id: o.id,
+      tm: o.tm,
+      pl: o.pl,
+      msg: o.msg,
+      rep: o.rep || [],
+      ns: o.ns || null,
+      dec: o.dec || null,
+      rsn: o.rsn || null,
+      st: o.st || "stage23",
+      gap: o.gap || null,
+      cs: o.cs || null
+    };
+  }
+  var POOL = {
+    r1: ROW({
+      id: "r1",
+      tm: "2026-11-20 14:02:11",
+      pl: NAME.A,
+      msg: "背包滿了要怎麼整理",
+      dec: "sent",
+      rep: [RP("2026-11-20 14:02:15", "ai", "您好，背包畫面右上角有「整理」按鈕，按一下就會自動排好喔。")]
+    }),
+    r2: ROW({
+      id: "r2",
+      tm: "2026-11-20 14:06:02",
+      pl: NAME.B,
+      msg: "我儲值的點數沒有到",
+      dec: "to_human",
+      rsn: "keyword",
+      rep: [RP("2026-11-20 14:06:40", ACC, "您好，這裡是線上客服，麻煩提供儲值的時間和訂單編號，我們馬上幫您查詢。")]
+    }),
+    r3: ROW({
+      id: "r3",
+      tm: "2026-11-20 13:58:12",
+      pl: NAME.C,
+      msg: "我要問",
+      dec: "skipped_duplicate",
+      rsn: "merged",
+      rep: [RP("2026-11-20 13:58:21", "ai", "您好，想確認一下是哪一個活動、獎勵是什麼呢？我幫您查詢。")]
+    }),
+    s1: ROW({
+      id: "s1",
+      tm: "2026-11-20 13:50:33",
+      pl: NAME.G,
+      msg: "請問簽到活動怎麼領",
+      st: "stage1",
+      gap: "階段一不記錄每則的處置",
+      rep: [RP("2026-11-20 13:51:05", ACC, "您好，簽到活動在活動頁第一個，每天登入點「簽到」就能領喔。")]
+    }),
+    f1: ROW({
+      id: "f1",
+      tm: "2026-11-20 14:09:40",
+      pl: NAME.D,
+      msg: "我抽到的角色卡不見了，是不是沒發給我",
+      dec: "failed",
+      rsn: "send_failed",
+      ns: { t: "您好，抽卡紀錄顯示 11/20 14:08 有一筆保底角色卡，已經在您的背包裡，請重新登入確認。", dl: "no" }
+    }),
+    f2: ROW({
+      id: "f2",
+      tm: "2026-11-20 13:40:18",
+      pl: NAME.B,
+      msg: "簽到活動的獎勵還沒拿到",
+      dec: "failed",
+      rsn: "send_failed",
+      ns: { t: "您好，簽到獎勵會在隔天早上 6 點前發送，請您再稍候一下。", dl: "unknown" }
+    }),
+    m1: ROW({
+      id: "m1",
+      tm: "2026-11-20 13:58:12",
+      pl: NAME.C,
+      msg: "我要問",
+      dec: "skipped_duplicate",
+      rsn: "merged",
+      rep: [RP("2026-11-20 13:58:21", "ai", "您好，昨天活動的獎勵會在活動結束後 24 小時內發送，請您再稍候一下喔。")]
+    }),
+    m2: ROW({
+      id: "m2",
+      tm: "2026-11-20 13:58:14",
+      pl: NAME.C,
+      msg: "昨天那個活動",
+      dec: "skipped_duplicate",
+      rsn: "merged",
+      rep: [RP("2026-11-20 13:58:21", "ai", "您好，昨天活動的獎勵會在活動結束後 24 小時內發送，請您再稍候一下喔。")]
+    }),
+    m3: ROW({
+      id: "m3",
+      tm: "2026-11-20 13:58:16",
+      pl: NAME.C,
+      msg: "獎勵怎麼還沒拿到",
+      dec: "sent",
+      rep: [RP("2026-11-20 13:58:21", "ai", "您好，昨天活動的獎勵會在活動結束後 24 小時內發送，請您再稍候一下喔。")]
+    }),
+    w1: ROW({
+      id: "w1",
+      tm: "2026-11-20 15:01:02",
+      pl: NAME.A,
+      msg: "又輸光了",
+      dec: "sent",
+      rep: [RP("2026-11-20 15:01:08", "ai", "我們理解您的心情，遊戲結果都是系統隨機產生的，祝您下一局好運！")]
+    }),
+    w2: ROW({ id: "w2", tm: "2026-11-20 15:01:40", pl: NAME.A, msg: "一直輸", dec: "skipped_duplicate", rsn: "merged", rep: [RP("2026-11-20 15:03:15", "ai", "您可以在遊戲大廳右上角的「紀錄」查看每一局的結果喔。")] }),
+    w3: ROW({ id: "w3", tm: "2026-11-20 15:01:46", pl: NAME.A, msg: "一直輸", dec: "to_human", rsn: "rate_limited", rep: [RP("2026-11-20 15:03:15", "ai", "您可以在遊戲大廳右上角的「紀錄」查看每一局的結果喔。")] }),
+    w4: ROW({ id: "w4", tm: "2026-11-20 15:01:52", pl: NAME.A, msg: "一直輸", dec: "to_human", rsn: "rate_limited", rep: [RP("2026-11-20 15:03:15", "ai", "您可以在遊戲大廳右上角的「紀錄」查看每一局的結果喔。")] }),
+    w5: ROW({ id: "w5", tm: "2026-11-20 15:03:09", pl: NAME.A, msg: "好啦 我要怎麼查每一局的結果", dec: "sent", rep: [RP("2026-11-20 15:03:15", "ai", "您可以在遊戲大廳右上角的「紀錄」查看每一局的結果喔。")] }),
+    k2: ROW({
+      id: "k2",
+      tm: "2026-11-20 14:15:02",
+      pl: NAME.G,
+      msg: "我想換綁定的手機號碼",
+      dec: "to_human",
+      rsn: "needs_human",
+      rep: [RP("2026-11-20 14:16:10", ACC, "您好，換綁手機要先驗證身分，麻煩提供目前綁定手機的末三碼，我們幫您處理。")]
+    }),
+    k3: ROW({ id: "k3", tm: "2026-11-20 14:18:40", pl: NAME.E, msg: "請問 VIP 等級怎麼算", dec: "to_human", rsn: "engine_down" }),
+    t1: ROW({
+      id: "t1",
+      tm: "2026-11-20 14:40:02",
+      pl: NAME.D,
+      msg: "上一局的結果好像怪怪的",
+      dec: "to_human",
+      rsn: "takeover",
+      ns: { t: "您好，每一局的結果都可以在遊戲大廳右上角的「紀錄」查看喔。" },
+      rep: [RP("2026-11-20 14:40:20", ACC, "您好，我幫您查一下上一局的紀錄，請稍候。")]
+    }),
+    t2: ROW({
+      id: "t2",
+      tm: "2026-11-20 14:41:10",
+      pl: NAME.D,
+      msg: "要等多久",
+      dec: "skipped_takeover",
+      rsn: "takeover",
+      rep: [RP("2026-11-20 14:41:30", ACC, "大約 5 分鐘內回覆您，謝謝您的耐心。")]
+    }),
+    p1: ROW({
+      id: "p1",
+      tm: "2026-11-20 15:30:02",
+      pl: NAME.C,
+      msg: "簽到獎勵在哪裡領",
+      dec: "sending",
+      ns: { t: "您好，簽到獎勵會直接發到信箱，到信箱領取就可以了喔。" }
+    }),
+    g1: ROW({
+      id: "g1",
+      tm: "2026-11-20 14:33:02",
+      pl: NAME.B,
+      msg: "我背包裡的強化石不見了，昨天晚上還有",
+      st: "stage1",
+      rep: [
+        RP("2026-11-20 14:33:40", ACC, "請稍等，我幫您查一下。"),
+        RP("2026-11-20 14:34:55", ACC, "幫您查了一下，強化石在 11/19 23:12 有一筆合成消耗，您可以在「背包 → 紀錄」看到完整異動。", "AI 原話")
+      ]
+    })
+  };
+  function pool(ids) {
+    var o = {};
+    ids.forEach(function(id) {
+      o[id] = clone(POOL[id]);
+    });
+    return o;
+  }
+  function csState(r) {
+    if (r.cs && r.cs.s === "done") return "done";
+    if (r.cs && r.cs.s === "pending") return "pending";
+    return r.rep.some(function(x) {
+      return x.by !== "ai";
+    }) ? "replied" : "pending";
+  }
+  function solved(r) {
+    var s = csState(r);
+    return r.dec === "failed" && (s === "done" || s === "replied");
+  }
+  function base() {
+    return { tab: "report", dates: false, aiOnly: true, unres: false, ids: [], R: {}, more: {}, hints: [], dlg: null, toast: false, log: [], hit: null };
+  }
+  function applyStep(st, fr, isCurrent) {
+    var k;
+    if (fr.s) for (k in fr.s) st[k] = clone(fr.s[k]);
+    if (fr.row) for (k in fr.row) {
+      var p = fr.row[k];
+      for (var kk in p) st.R[k][kk] = clone(p[kk]);
+    }
+    st.hit = isCurrent ? fr.hit || null : null;
+    st.toast = !!(isCurrent && fr.toast);
+  }
+  function hit(st, key) {
+    return st.hit === key ? " m-hit" : "";
+  }
+  var CAL = '<svg class="ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#c0c4cc" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3"/></svg>';
+  function inp(cls, text, ph, extra) {
+    return '<span class="rp-in ' + cls + (ph ? " ph" : "") + '">' + (extra || "") + esc(text) + (cls.indexOf("date") < 0 && cls.indexOf("kw") < 0 ? '<span class="ar">⌵</span>' : "") + "</span>";
+  }
+  function barHtml(st) {
+    var d = st.dates, h = [];
+    h.push('<div class="rp-row"><span class="rp-row" style="margin:0;gap:6px" data-k="dates">' + inp("date", d ? "2026-11-20" : "開始日期", !d, CAL) + inp("num", d ? "00" : "Na") + inp("num", d ? "00" : "Na") + inp("num", "00") + '<span class="rp-dash">-</span>' + inp("date", d ? "2026-11-20" : "結束日期", !d, CAL) + inp("num", d ? "23" : "Na") + inp("num", d ? "59" : "Na") + inp("num", "59") + '</span><span style="width:14px"></span>' + inp("gsel", "GUID") + inp("kw", "請輸入查詢資訊", true) + "</div>");
+    h.push('<div class="rp-row" data-k="quick">');
+    ["本日", "昨日", "本週", "上一週", "近幾日 ▾", "本月", "上個月"].forEach(function(t, i) {
+      h.push('<span class="rp-btn' + (i === 0 ? hit(st, "today") : "") + '">' + esc(t) + "</span>");
+    });
+    h.push("</div>");
+    h.push('<div class="rp-row" data-k="cond">' + inp("sel" + (st.unres ? " dis" : ""), "處置（全部）", true) + inp("sel", "原因（全部）", true) + '<span class="rp-ck' + (st.aiOnly ? " on" : "") + hit(st, "ai") + '" data-k="c-ai"><i>' + (st.aiOnly ? "✓" : "") + '</i>只看 AI 對話</span><span class="rp-ck' + (st.unres ? " on" : "") + hit(st, "unres") + '" data-k="c-unres"><i>' + (st.unres ? "✓" : "") + '</i>只看未處理的失敗</span><span class="rp-btn big' + hit(st, "query") + '">查詢</span></div>');
+    st.hints.forEach(function(t) {
+      h.push('<div class="rp-hint" data-k="hint">' + t + "</div>");
+    });
+    return h.join("");
+  }
+  function headHtml() {
+    function th(cls, label, subs, info) {
+      return '<div class="rp-th ' + cls + '"><span>' + label + (info ? '<span class="ii">i</span>' : "") + "</span>" + (subs || []).map(function(s) {
+        return '<span class="sub">' + s + "</span>";
+      }).join("") + "</div>";
+    }
+    return '<div class="rp-tr">' + th("c-ex", "") + th("c-pl", "玩家", null) + th("c-msg", "玩家訊息", null) + th("c-rep", "回應內容", null, true) + th("c-dec", "處置／原因", null) + th("c-cs", "補處理", null, true) + th("c-st", "階段", null, true) + "</div>";
+  }
+  function replyHead(r) {
+    return r.at + " " + (r.by === "ai" ? "AI客服" : "客服 " + r.by) + (r.tag ? " · " + r.tag : "");
+  }
+  function repCell(st, r) {
+    var h = [], sv = solved(r);
+    if (r.ns) {
+      var nh = r.dec === "sending" ? '<div class="muted">AI 正在送這一句，還沒收到結果：</div>' : r.dec !== "failed" ? '<div class="muted">' + (r.rsn === "takeover" ? "AI 本來要送這一句，但客服已經在回這位玩家，所以沒送：" : "AI 本來要送這一句，但沒有送出：") + "</div>" : sv ? '<div class="muted">AI 本來要送這一句，系統回報送出失敗：</div>' : '<div class="err">⚠ AI 本來要送這一句，系統回報<b>送出失敗</b>：</div>';
+      h.push('<div class="rp-ns">' + nh + '<div class="rp-msg">' + esc(r.ns.t) + "</div>" + (r.dec === "failed" ? '<div class="rp-dl k-' + (sv ? "solved" : r.ns.dl) + '">' + esc(DLV[r.ns.dl]) + "</div>" : "") + "</div>");
+    }
+    if (!r.rep.length) {
+      if (!r.ns) h.push('<div class="muted">之後查不到任何回覆</div>');
+    } else {
+      h.push('<div class="rp-reply"><div class="muted">' + esc(replyHead(r.rep[0])) + '</div><div class="rp-msg">' + esc(r.rep[0].t) + "</div></div>");
+      if (r.rep.length > 1) {
+        var open = !!st.more[r.id];
+        h.push('<span class="rp-more' + hit(st, "more-" + r.id) + '" data-k="more-' + r.id + '">' + (open ? "▾ 收起" : "▸ 之後又回了 " + (r.rep.length - 1) + " 則") + "</span>");
+        if (open) r.rep.slice(1).forEach(function(x) {
+          h.push('<div class="rp-reply"><div class="muted">' + esc(replyHead(x)) + '</div><div class="rp-msg">' + esc(x.t) + "</div></div>");
+        });
+      }
+    }
+    return h.join("");
+  }
+  function decCell(r) {
+    if (r.gap) return '<div class="muted">' + esc(r.gap) + "</div>";
+    if (solved(r)) return "<div>" + esc(code(DEC, "solved")) + "</div>";
+    if (!r.dec) return "<div>—</div>";
+    return "<div>" + esc(code(DEC, r.dec)) + "</div>" + (r.rsn ? '<div class="muted">' + esc(code(RSN, r.rsn)) + "</div>" : "");
+  }
+  function csCell(st, r) {
+    if (r.dec !== "failed") return '<span class="muted">—</span>';
+    var s = csState(r), h = [];
+    if (s === "done") h.push('<div class="rp-ok">✅ <b>已補處理</b><div class="rp-msg">' + esc(r.cs.c) + '</div><div class="muted">' + esc(r.cs.by + " " + r.cs.at) + "</div></div>");
+    else if (s === "replied") h.push('<div class="rp-ok">✅ <b>已補回</b><div class="muted">系統判定：之後客服有回過這個玩家</div></div>');
+    else if (r.cs) h.push('<div class="rp-ng">🔴 <b>未處理</b><div class="rp-msg">' + esc(r.cs.c) + '</div><div class="muted">' + esc(r.cs.by + " " + r.cs.at) + "</div></div>");
+    else h.push('<div class="rp-ng">🔴 <b>未處理</b><div class="muted">之後查不到客服回覆；補送若走系統信或遊戲內補發，這裡看不到</div></div>');
+    h.push('<span class="rp-btn plain' + hit(st, "resolve-" + r.id) + '" data-k="resolve-' + r.id + '">補處理</span>');
+    return '<div class="rp-cs">' + h.join("") + "</div>";
+  }
+  function stageCell(r) {
+    var t = r.st === "stage1" ? "階段一" : r.st === "stage23" ? "階段二／三" : "無 AI 紀錄";
+    return '<span class="rp-stage st-' + r.st + '">' + t + "</span>";
+  }
+  function tableHtml(st) {
+    var h = ['<div class="rp-tb">' + headHtml() + '<div data-k="tbody">'];
+    if (!st.ids.length) h.push('<div class="rp-empty">暫無資料</div>');
+    st.ids.forEach(function(id) {
+      var r = st.R[id];
+      h.push('<div class="rp-tr" data-k="row-' + id + '"><div class="rp-td c c-ex ex">›</div><div class="rp-td c c-pl" data-k="cell-' + id + '-pl">' + esc(r.pl) + '</div><div class="rp-td c-msg"><div class="rp-msg">' + esc(r.msg) + '</div></div><div class="rp-td c-rep" data-k="cell-' + id + '-rep"><div>' + repCell(st, r) + '</div></div><div class="rp-td c c-dec" data-k="cell-' + id + '-dec"><div>' + decCell(r) + '</div></div><div class="rp-td c-cs" data-k="cell-' + id + '-cs"><div>' + csCell(st, r) + '</div></div><div class="rp-td c c-st" data-k="cell-' + id + '-st">' + stageCell(r) + "</div></div>");
+    });
+    h.push("</div></div>");
+    return h.join("");
+  }
+  function logHtml(st) {
+    var h = ['<div class="rp-logbar"><span class="rp-btn small' + hit(st, "logquery") + '">查詢</span></div><div class="rp-tb"><div class="rp-tr">'];
+    [["c-lex", ""], ["c-lacc", "操作者"], ["c-lsum", "操作摘要"], ["c-lres", "結果"], ["c-ldate", "日期"], ["c-ltime", "時間"]].forEach(function(c) {
+      h.push('<div class="rp-th ' + c[0] + '"><span>' + c[1] + "</span></div>");
+    });
+    h.push('</div><div data-k="log">');
+    if (!st.log.length) h.push('<div class="rp-empty">暫無資料</div>');
+    st.log.forEach(function(l) {
+      h.push('<div class="rp-tr"><div class="rp-td c c-lex ex">›</div><div class="rp-td c c-lacc">' + esc(l.acc) + '</div><div class="rp-td c-lsum"><div class="rp-msg">' + esc(l.sum) + '</div></div><div class="rp-td c c-lres">' + esc(l.res) + '</div><div class="rp-td c c-ldate">' + esc(l.d) + '</div><div class="rp-td c c-ltime">' + esc(l.t) + "</div></div>");
+    });
+    h.push("</div></div>");
+    return h.join("");
+  }
+  function dlgHtml(st) {
+    var d = st.dlg, r = st.R[d.id];
+    var radio = function(v, t) {
+      return '<span class="rp-radio' + (d.status === v ? " on" : "") + hit(st, "r-" + v) + '"><i></i>' + t + "</span>";
+    };
+    return '<div class="rp-mask"></div><div class="rs-dlgbox" data-k="dlg"><div class="hd">補處理<span class="x">✕</span></div><div class="bd"><div class="muted">玩家訊息（' + esc(r.tm + " " + r.pl) + '）</div><div class="rp-msg">' + esc(r.msg) + '</div><div class="muted rp-gap">AI 本來要送的這一句</div><div class="rp-msg">' + esc(r.ns.t) + '</div><div class="rp-dl k-' + r.ns.dl + '">' + esc(DLV[r.ns.dl]) + '</div><div class="rp-fi"><label>處理狀態</label><div>' + radio("pending", "未處理") + radio("done", "已補處理") + '</div></div><div class="rp-fi"><label>處理說明</label><div class="rp-ta"><span data-k="input">' + (d.c ? esc(d.c) : '<span class="ph">例：已手動回覆玩家／已用系統信補送／玩家其實有收到，不用補</span>') + '</span><span class="wc">' + d.c.length + '/500</span></div></div></div><div class="ft"><span class="rp-btn small">取消</span><span class="rp-btn small prim' + hit(st, "ok") + '">確定</span></div></div>';
+  }
+  function screenHtml(st) {
+    var h = ['<div class="rs"><div class="rp"><div class="rp-tabs" data-k="tabs"><div class="nav"><span class="rp-tab' + (st.tab === "report" ? " act" : "") + hit(st, "tab-report") + '">報表</span><span class="rp-tab' + (st.tab === "log" ? " act" : "") + hit(st, "tab-log") + '">操作紀錄</span></div></div>'];
+    h.push(st.tab === "report" ? barHtml(st) + tableHtml(st) : logHtml(st));
+    h.push("</div>");
+    if (st.dlg) h.push(dlgHtml(st));
+    if (st.toast) h.push('<div class="rp-toast" data-k="toast"><b>✓</b>已儲存</div>');
+    h.push("</div>");
+    return h.join("");
+  }
+  var ANIM = {
+    query: {
+      init: { dates: true, ids: ["r1", "r2", "f1", "r3", "s1"], R: pool(["r1", "r2", "f1", "r3", "s1"]) },
+      steps: [
+        { look: ["dates", "tbody"], cap: "一打開報表就自動查今天（00:00:00 到 23:59:59）。一列是一則玩家訊息，新的在上面。" },
+        { look: ["cell-r1-rep"], cap: "回應內容：之後回給玩家的話，每一則都寫時間和誰回的（AI客服，或客服的帳號）。" },
+        { look: ["cell-r1-dec", "cell-r2-dec"], cap: "處置／原因：AI 怎麼處理這一則。已送出給玩家、轉人工、被後續訊息合併、階段一不記錄……都是正常流程（意思見「總覽說明」），不用處理。" },
+        { look: ["cell-f1-rep", "cell-f1-dec"], cap: "只有紅字的「送出失敗」要處理：AI 本來要回的那句沒送成。怎麼補看⑥。" },
+        { look: ["cell-r1-st", "cell-s1-st"], cap: "階段：這一則當時 AI 怎麼運作。階段一＝AI 只產草稿、客服看過才送；階段二／三＝AI 自己回。" }
+      ]
+    },
+    multi: {
+      init: { dates: true, ids: ["g1", "r1"], R: pool(["g1", "r1"]) },
+      steps: [
+        { look: ["cell-g1-rep"], cap: "玩家問了一次，客服回了兩則。回應內容只先顯示第一則（客服先回「請稍等」），下面寫「▸ 之後又回了 1 則」。" },
+        { cap: "點「▸ 之後又回了 1 則」。", hit: "more-g1" },
+        { look: ["cell-g1-rep"], cap: "第二則展開了，這則才是答案。每一則都寫時間和誰回的。", s: { more: { g1: true } } },
+        { look: ["cell-g1-rep"], cap: "第二則後面標「AI 原話」：客服套用了 AI 草稿，一字沒改就送出。改過字標「客服改寫過」；客服自己打、沒用 AI 的句子標「未套用草稿」。AI 自己送的那則不標。" },
+        { look: ["cell-g1-dec", "cell-g1-st"], cap: "這一則是階段一：AI 只產草稿，所以處置欄是「—」，不記錄每則的處置。正常，不用處理。" },
+        { cap: "看完點「▾ 收起」。", hit: "more-g1" },
+        { look: ["cell-g1-rep"], cap: "收回去了。展開、收起只是換個方式看，不會改到任何資料。", s: { more: {} } }
+      ]
+    },
+    multiq: {
+      init: { dates: true, ids: ["m3", "m2", "m1", "r1"], R: pool(["m3", "m2", "m1", "r1"]) },
+      steps: [
+        { look: ["cell-m3-rep", "cell-m2-rep", "cell-m1-rep"], cap: "玩家把一句話拆成三則送。這三列的回應內容是同一則 AI 回覆（時間都一樣）：AI 等玩家停手之後，一次回這三句。" },
+        { look: ["cell-m2-dec", "cell-m1-dec"], cap: "前兩則寫「被後續訊息合併」：併到最後一則一起回。正常流程，不用處理。" },
+        { look: ["cell-m3-dec"], cap: "最後一則寫「已送出給玩家」。" },
+        { look: ["cell-m3-rep", "cell-m1-rep"], cap: "報表一列是一則玩家訊息，所以同一則回覆在每一列都出現一次，不是 AI 回了三次。看回覆的時間就分得出來。" }
+      ]
+    },
+    turn: {
+      init: { dates: true, ids: ["k3", "k2", "r2"], R: pool(["k3", "k2", "r2"]) },
+      steps: [
+        { look: ["cell-r2-dec"], cap: "處置寫「轉人工」，下面灰字是原因。這一則命中關鍵字（儲值），AI 不去回，直接交給客服。" },
+        { look: ["cell-k2-dec"], cap: "「引擎判需人工」：AI 判斷這題要人處理。" },
+        { look: ["cell-k2-rep", "cell-r2-rep"], cap: "回應內容是之後客服回的話，每則寫時間和客服帳號。" },
+        { look: ["cell-k3-rep", "cell-k3-dec"], cap: "這一則是「引擎無回應」，而且之後查不到任何回覆：玩家還沒人回，要到線上客服處理（見線上客服 AI 操作說明書④）。" },
+        { look: ["cell-k3-cs", "cell-k2-cs", "cell-r2-cs"], cap: "轉人工不是送出失敗，補處理欄是「—」，報表上不用按任何東西。" }
+      ]
+    },
+    takeover: {
+      init: { dates: true, ids: ["t2", "t1"], R: pool(["t2", "t1"]) },
+      steps: [
+        { look: ["cell-t2-dec"], cap: "處置寫「已被接手，AI 未產稿」：客服已經按了「轉人工輸入」在回這位玩家，AI 就不回這一則，也不產草稿。" },
+        { look: ["cell-t1-dec", "cell-t1-rep"], cap: "這一則是 AI 草稿產好了、要送之前才發現客服已經在回：草稿丟掉不送，處置寫「轉人工」、原因「客服接手」。回應內容用灰字列出那句沒送的草稿。" },
+        { look: ["cell-t2-cs", "cell-t1-cs"], cap: "都是正常流程，補處理欄是「—」，不用處理。客服按「交還 AI」或「結束對話」之後，AI 才會回來。" }
+      ]
+    },
+    failed: {
+      init: { dates: true, ids: ["r1", "f1", "r2", "f2"], R: pool(["r1", "f1", "r2", "f2"]) },
+      steps: [
+        { cap: "先找出還沒處理的送出失敗：勾「只看未處理的失敗」。", hit: "unres" },
+        { cap: "按「查詢」。", hit: "query", s: { unres: true } },
+        { look: ["hint", "tbody"], cap: "上方出現這個篩選的說明；下面只列出還沒處理的送出失敗。", s: { ids: ["f1", "f2"], hints: [HINT_UNRES] } },
+        { look: ["cell-f1-rep", "cell-f1-dec"], cap: "處置寫「送出失敗」，回應內容是紅字：AI 本來要回這一句，但沒送成。紅字下面一行說玩家看到了沒：這則是遊戲端明確回報失敗，玩家確定沒看到。" },
+        { look: ["cell-f1-cs"], cap: "補處理欄寫「未處理」：之後查不到客服回過這位玩家。" },
+        { look: ["cell-f1-pl"], cap: "到線上客服回這位玩家（做法見線上客服 AI 操作說明書④）。回完再回到報表。" },
+        { cap: "按「查詢」重新查一次。", hit: "query" },
+        {
+          look: ["tbody"],
+          cap: "這一則不見了：系統看到之後有客服回過這位玩家，自動判「已補回」，不算未處理了。不用另外按補處理。",
+          s: { ids: ["f2"] },
+          row: { f1: { rep: [RP("2026-11-20 14:20:12", ACC, "您好，抽卡紀錄顯示 11/20 14:08 有一筆保底角色卡，已經發到您的背包，重新登入就會看到喔。")] } }
+        },
+        { look: ["cell-f2-rep"], cap: "這一則是連不上或逾時，我方不知道玩家有沒有看到。你改用系統信補送給玩家。系統信在報表看不到，所以要自己按補處理。" },
+        { cap: "按這一則的「補處理」。", hit: "resolve-f2" },
+        { look: ["dlg"], cap: "跳出補處理視窗：上面是玩家訊息和 AI 本來要送的那句。處理狀態預設「已補處理」。", s: { dlg: { id: "f2", status: "done", c: "" } } },
+        { look: ["input"], cap: "在處理說明寫怎麼補的（必填，最多 500 字）。", s: { dlg: { id: "f2", status: "done", c: "已用系統信補送簽到獎勵說明" } }, type: { from: "", to: "已用系統信補送簽到獎勵說明" } },
+        { cap: "按「確定」。", hit: "ok" },
+        {
+          look: ["toast", "cell-f2-cs", "cell-f2-dec"],
+          cap: "跳出「已儲存」。補處理欄變「已補處理」，下面是你寫的說明、帳號和時間；處置變「已處理」，紅字變灰。",
+          toast: true,
+          s: { dlg: null },
+          row: { f2: { cs: { s: "done", c: "已用系統信補送簽到獎勵說明", by: ACC, at: "2026-11-20 15:10:00" } } }
+        },
+        { cap: "再按「查詢」確認。", hit: "query" },
+        { look: ["tbody"], cap: "一則都沒有：這段時間的送出失敗都處理完了。", s: { ids: [] } },
+        { cap: "想看處理結果，取消勾選「只看未處理的失敗」。", hit: "unres" },
+        { cap: "按「查詢」。", hit: "query", s: { unres: false } },
+        {
+          look: ["cell-f1-cs", "cell-f2-cs"],
+          cap: "兩則都變「已處理」、紅字變灰：在線上客服回過的那則是「已補回」，按補處理的那則是「已補處理」加上說明。",
+          s: { ids: ["r1", "f1", "r2", "f2"], hints: [] }
+        }
+      ]
+    },
+    flood: {
+      init: { dates: true, ids: ["w5", "w4", "w3", "w2", "w1"], R: pool(["w5", "w4", "w3", "w2", "w1"]) },
+      steps: [
+        { look: ["cell-w4-dec", "cell-w3-dec"], cap: "玩家情緒上來，短時間內連發。超過門檻的那幾則 AI 不回：處置寫「轉人工」、原因「洗版」。" },
+        { look: ["cell-w2-dec"], cap: "連發得太快的，前面那則會併到後面一起處理，寫「被後續訊息合併」。" },
+        { look: ["cell-w5-rep", "cell-w4-rep", "cell-w3-rep", "cell-w2-rep"], cap: "玩家慢下來再問一句，AI 自動恢復，一次回覆，連同前面沒回的一起看。所以這幾列的回應內容是同一則回覆。" },
+        { look: ["cell-w4-cs", "cell-w3-cs"], cap: "洗版不是送出失敗，補處理欄是「—」，報表上不用處理。玩家當下要不要有人回，看線上客服 AI 操作說明書⑨。" }
+      ]
+    },
+    sending: {
+      init: { dates: true, ids: ["p1", "r1"], R: pool(["p1", "r1"]) },
+      steps: [
+        { look: ["cell-p1-dec", "cell-p1-rep"], cap: "處置寫「處理中」：AI 已經產好回覆，正在送給遊戲端，還沒收到結果。回應內容用灰字列出正在送的那句。" },
+        { cap: "通常幾秒內就有結果。過一下再按「查詢」。", hit: "query" },
+        {
+          look: ["cell-p1-dec", "cell-p1-rep"],
+          cap: "變成「已送出給玩家」，回應內容是 AI 送出的那則。如果變成「送出失敗」，照⑥處理。",
+          row: { p1: { dec: "sent", ns: null, rep: [RP("2026-11-20 15:30:06", "ai", "您好，簽到獎勵會直接發到信箱，到信箱領取就可以了喔。")] } }
+        }
+      ]
+    }
+  };
+  function fitScr(scr) {
+    var rs = scr.firstElementChild;
+    if (!rs || !rs.classList.contains("rs")) {
+      scr.style.height = "";
+      return;
+    }
+    var w = scr.clientWidth;
+    if (!w) return;
+    var k = Math.min(1.15, w / rs.offsetWidth, Math.max(0.5, (window.innerHeight - 230) / rs.offsetHeight));
+    rs.style.transform = "scale(" + k + ")";
+    rs.style.left = Math.max(0, Math.floor((w - rs.offsetWidth * k) / 2)) + "px";
+    scr.style.height = Math.ceil(rs.offsetHeight * k) + "px";
+    placeMarks(rs);
+  }
+  var ARROW_SVG = '<svg width="62" height="80" viewBox="0 0 46 60"><path d="M16 2h14v32h13L23 58 3 34h13z" fill="#ff2d6f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
+  function arrowAt(rs, b, look, avoid) {
+    var W = rs.offsetWidth, H = rs.offsetHeight, dir, x, y, cy = b.y + Math.min(b.h / 2, 70) - 40;
+    var cands = [["dn", b.x + b.w / 2 - 31, b.y - 88], ["up", b.x + b.w / 2 - 31, b.y + b.h + 8], ["rt", b.x - 82, cy], ["lf", b.x + b.w + 20, cy]];
+    var fits = cands.filter(function(c) {
+      return c[1] >= 0 && c[2] >= 0 && c[1] + 62 <= W && c[2] + 80 <= H;
+    });
+    var free = fits.filter(function(c) {
+      return !(avoid || []).some(function(o) {
+        return c[1] < o.x + o.w && c[1] + 62 > o.x && c[2] < o.y + o.h && c[2] + 80 > o.y;
+      });
+    });
+    var pick = free[0] || fits[0] || cands[0];
+    dir = pick[0];
+    x = pick[1];
+    y = pick[2];
+    var el = document.createElement("div");
+    el.className = "rs-ptr " + dir + (look ? " look" : "");
+    el.innerHTML = ARROW_SVG;
+    el.style.left = Math.max(0, Math.min(W - 62, x)) + "px";
+    el.style.top = Math.max(0, Math.min(H - 80, y)) + "px";
+    rs.appendChild(el);
+  }
+  function placeMarks(rs) {
+    Array.prototype.forEach.call(rs.querySelectorAll(".rs-ptr, .rs-spot, .rs-lookbox, .rs-lookno"), function(e) {
+      e.parentNode.removeChild(e);
+    });
+    var R = rs.getBoundingClientRect(), k = R.width / rs.offsetWidth;
+    if (!k) return;
+    function box(el, pad) {
+      var b = el.getBoundingClientRect();
+      var x = Math.max(2, (b.left - R.left) / k - pad), y = Math.max(2, (b.top - R.top) / k - pad);
+      var x2 = Math.min(rs.offsetWidth - 2, (b.right - R.left) / k + pad), y2 = Math.min(rs.offsetHeight - 2, (b.bottom - R.top) / k + pad);
+      return { x, y, w: x2 - x, h: y2 - y };
+    }
+    function put(cls, b) {
+      var d = document.createElement("div");
+      d.className = cls;
+      d.style.left = b.x + "px";
+      d.style.top = b.y + "px";
+      d.style.width = b.w + "px";
+      d.style.height = b.h + "px";
+      rs.appendChild(d);
+    }
+    var t = rs.querySelector(".m-hit");
+    if (t) {
+      var hb = box(t, 6);
+      put("rs-spot", hb);
+      arrowAt(rs, hb, false);
+      return;
+    }
+    var seen = [], boxes = [];
+    (rs.getAttribute("data-look") || "").split(",").forEach(function(key) {
+      if (!key) return;
+      var el = rs.querySelector('[data-k="' + key + '"]');
+      if (!el && key.indexOf("row-") === 0) el = rs.querySelector('[data-k="list"]');
+      if (!el || !el.getClientRects().length || seen.indexOf(el) >= 0) return;
+      seen.push(el);
+      var b = box(el, 4);
+      if (b.w < 6 || b.h < 6) return;
+      boxes.push(b);
+    });
+    var near = function(a, c) {
+      var hov = a.x < c.x + c.w && c.x < a.x + a.w, vov = a.y < c.y + c.h && c.y < a.y + a.h;
+      var vgap = Math.max(c.y - (a.y + a.h), a.y - (c.y + c.h)), hgap = Math.max(c.x - (a.x + a.w), a.x - (c.x + c.w));
+      return hov && vgap <= 16 || vov && hgap <= 16;
+    };
+    for (var mi = 0; mi < boxes.length; mi++) {
+      for (var mj = mi + 1; mj < boxes.length; mj++) {
+        if (!near(boxes[mi], boxes[mj])) continue;
+        var A = boxes[mi], C = boxes[mj], ux = Math.min(A.x, C.x), uy = Math.min(A.y, C.y);
+        boxes[mi] = { x: ux, y: uy, w: Math.max(A.x + A.w, C.x + C.w) - ux, h: Math.max(A.y + A.h, C.y + C.h) - uy };
+        boxes.splice(mj, 1);
+        mj = mi;
+      }
+    }
+    boxes.forEach(function(b) {
+      put("rs-lookbox", b);
+    });
+    if (boxes.length) arrowAt(rs, boxes[0], true, boxes.slice(1));
+    if (boxes.length > 1) {
+      var W = rs.offsetWidth, H = rs.offsetHeight, obst = [], tw = document.createTreeWalker(rs, NodeFilter.SHOW_TEXT), node, rg = document.createRange();
+      while (node = tw.nextNode()) {
+        if (!node.nodeValue.trim()) continue;
+        rg.selectNodeContents(node);
+        var rr = rg.getBoundingClientRect();
+        if (rr.width) obst.push({ x: (rr.left - R.left) / k, y: (rr.top - R.top) / k, w: rr.width / k, h: rr.height / k });
+      }
+      var ptr = rs.querySelector(".rs-ptr");
+      if (ptr) obst.push({ x: parseFloat(ptr.style.left) - 4, y: parseFloat(ptr.style.top) - 12, w: 70, h: 104 });
+      var clash = function(x, y) {
+        return obst.some(function(o) {
+          return x < o.x + o.w && x + 28 > o.x && y < o.y + o.h && y + 28 > o.y;
+        });
+      };
+      boxes.forEach(function(b, i) {
+        var cands = [
+          [b.x - 32, b.y],
+          [b.x, b.y - 32],
+          [b.x + b.w + 4, b.y],
+          [b.x - 32, b.y + b.h - 28],
+          [b.x, b.y + b.h + 4],
+          [b.x + b.w - 28, b.y - 32],
+          [b.x + b.w + 4, b.y + b.h - 28],
+          [b.x + b.w + 36, b.y],
+          // 外面都放不下：再往外一格，或放進框內沒有字的角落
+          [b.x + b.w - 31, b.y + 3],
+          [b.x + b.w - 31, b.y + b.h - 31],
+          [b.x + 3, b.y + b.h - 31]
+        ];
+        var pick = null;
+        cands.forEach(function(c) {
+          if (pick || c[0] < 2 || c[1] < 2 || c[0] + 28 > W - 2 || c[1] + 28 > H - 2) return;
+          if (!clash(c[0], c[1])) pick = c;
+        });
+        if (!pick) pick = [Math.max(2, b.x - 13), Math.max(2, b.y - 13)];
+        var no = document.createElement("div");
+        no.className = "rs-lookno";
+        no.textContent = String(i + 1);
+        no.style.left = pick[0] + "px";
+        no.style.top = pick[1] + "px";
+        rs.appendChild(no);
+        obst.push({ x: pick[0], y: pick[1], w: 28, h: 28 });
+      });
+    }
+  }
+  var scrRO = window.ResizeObserver ? new ResizeObserver(function(es) {
+    es.forEach(function(e) {
+      var w = Math.round(e.contentRect.width);
+      if (String(w) === e.target.getAttribute("data-w")) return;
+      e.target.setAttribute("data-w", String(w));
+      var tg = e.target;
+      requestAnimationFrame(function() {
+        if (tg.classList.contains("fc-fit")) fitFc(tg);
+        else fitScr(tg);
+      });
+    });
+  }) : null;
+  window.addEventListener("resize", function() {
+    Array.prototype.forEach.call(document.querySelectorAll(".anim .scr"), fitScr);
+    Array.prototype.forEach.call(document.querySelectorAll(".fc-fit"), fitFc);
+  });
+  function same(a, b) {
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+  function lookKeys(prev, cur, step) {
+    if (step.look) return step.look;
+    if (cur.hit) return [];
+    var k = [];
+    if (cur.toast) k.push("toast");
+    if (cur.dlg && !prev.dlg) k.push("dlg");
+    if (cur.tab !== prev.tab) k.push(cur.tab === "log" ? "log" : "tbody");
+    if (cur.hints.length && !same(prev.hints, cur.hints)) k.push("hint");
+    if (!same(prev.ids, cur.ids)) k.push("tbody");
+    else cur.ids.forEach(function(id) {
+      if (!same(prev.R[id], cur.R[id]) || prev.more[id] !== cur.more[id]) k.push("row-" + id);
+    });
+    if (prev.dates !== cur.dates) k.push("dates");
+    if (prev.unres !== cur.unres || prev.aiOnly !== cur.aiOnly) k.push("cond");
+    if (!same(prev.log, cur.log)) k.push("log");
+    return k.slice(0, 3);
+  }
+  function Player(root) {
+    this.root = root;
+    this.key = root.getAttribute("data-anim");
+    this.timer = null;
+    this.i = 0;
+    this.tTimers = [];
+    root.innerHTML = '<div class="stage-note"></div><div class="scr"></div><div class="cap"></div><div class="prog"><i></i></div><div class="ctrls"><button type="button" class="ctl" data-a="prev">◀ 上一步</button><button type="button" class="ctl" data-a="play">▶ 播放</button><button type="button" class="ctl" data-a="next">下一步 ▶</button><button type="button" class="ctl" data-a="restart">↺ 從頭</button><span class="cnt"></span></div>';
+    var self = this;
+    root.addEventListener("click", function(e) {
+      var a = e.target.getAttribute && e.target.getAttribute("data-a");
+      if (!a) return;
+      if (a === "prev") {
+        self.stop();
+        self.go(self.i - 1);
+      }
+      if (a === "next") {
+        self.stop();
+        self.go(self.i + 1);
+      }
+      if (a === "restart") {
+        self.stop();
+        self.go(0);
+      }
+      if (a === "play") {
+        if (self.timer) self.stop();
+        else self.play();
+      }
+    });
+    if (scrRO) scrRO.observe(root.querySelector(".scr"));
+    this.reset();
+  }
+  Player.prototype.reset = function() {
+    this.stop();
+    this.script = ANIM[this.key];
+    this.na = null;
+    this.go(0);
+  };
+  Player.prototype.go = function(i) {
+    var r = this.root;
+    if (this.na) {
+      r.querySelector(".scr").innerHTML = '<div class="anim-na">' + esc(this.na) + "</div>";
+      r.querySelector(".cap").textContent = "";
+      r.querySelector(".stage-note").textContent = "";
+      r.querySelector(".ctrls").style.display = "none";
+      r.querySelector(".prog").style.display = "none";
+      fitScr(r.querySelector(".scr"));
+      return;
+    }
+    r.querySelector(".ctrls").style.display = "";
+    r.querySelector(".prog").style.display = "";
+    var steps = this.script.steps, n = steps.length;
+    i = Math.max(0, Math.min(n - 1, i));
+    this.i = i;
+    var st = base(), prev = base(), k;
+    if (this.script.init) for (k in this.script.init) st[k] = clone(this.script.init[k]);
+    for (k = 0; k <= i; k++) {
+      if (k === i && i > 0) prev = clone(st);
+      applyStep(st, steps[k], k === i);
+    }
+    r.querySelector(".stage-note").innerHTML = '報表的畫面（版型照後台；名字和對話是編的；只畫跟這段有關的欄位）　<span class="lg-look">黃框＝這一步看這裡（有編號就照 1、2、3 的順序看）</span>　<span class="lg-hit">紅箭頭＝要按的地方</span>';
+    r.querySelector(".scr").innerHTML = screenHtml(st);
+    r.querySelector(".rs").setAttribute("data-look", lookKeys(prev, st, steps[i]).join(","));
+    this.clearType();
+    fitScr(r.querySelector(".scr"));
+    if (steps[i].type && !reducedMotion()) this.typeAnim(steps[i].type);
+    r.querySelector(".cap").textContent = STAGE === 3 && steps[i].cap3 ? steps[i].cap3 : steps[i].cap;
+    r.querySelector(".cnt").textContent = i + 1 + " / " + n;
+    r.querySelector('[data-a="prev"]').disabled = i === 0;
+    r.querySelector('[data-a="next"]').disabled = i === n - 1;
+  };
+  function stepMs(cap) {
+    var n = (cap || "").replace(/\s/g, "").length;
+    return Math.max(4500, Math.min(12e3, 2500 + n * 200));
+  }
+  Player.prototype.play = function() {
+    var n = this.script ? this.script.steps.length : 0;
+    if (!n) return;
+    this.go(this.i >= n - 1 ? 0 : this.i + 1);
+    if (this.i >= n - 1) return;
+    this.root.querySelector('[data-a="play"]').textContent = "❚❚ 暫停";
+    this.schedule();
+  };
+  Player.prototype.schedule = function() {
+    var self = this, n = this.script.steps.length, ms = stepMs(this.root.querySelector(".cap").textContent) + typeExtraMs(this.script.steps[this.i]);
+    this.kick(ms);
+    this.timer = setTimeout(function() {
+      self.go(self.i + 1);
+      if (self.i >= n - 1) self.stop();
+      else self.schedule();
+    }, ms);
+  };
+  var TYPE_SEL_MS = 1200, TYPE_MS = 110;
+  function reducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+  function typeExtraMs(step) {
+    return step && step.type ? TYPE_SEL_MS + step.type.to.length * TYPE_MS : 0;
+  }
+  Player.prototype.clearType = function() {
+    this.tTimers.forEach(function(t) {
+      clearTimeout(t);
+    });
+    this.tTimers = [];
+  };
+  Player.prototype.typeAnim = function(ty) {
+    var self = this, ta = this.root.querySelector('.rs [data-k="input"]');
+    if (!ta) return;
+    ta.innerHTML = '<span class="rs-seltext">' + esc(ty.from) + "</span>";
+    self.tTimers.push(setTimeout(function() {
+      var n = 0;
+      (function one() {
+        ta.innerHTML = esc(ty.to.slice(0, n)) + '<span class="rs-caret"></span>';
+        if (n < ty.to.length) {
+          n++;
+          self.tTimers.push(setTimeout(one, TYPE_MS));
+        }
+      })();
+    }, TYPE_SEL_MS));
+  };
+  Player.prototype.kick = function(ms) {
+    var bar = this.root.querySelector(".prog i");
+    bar.style.transition = "none";
+    bar.style.width = "0";
+    void bar.offsetWidth;
+    bar.style.transition = "width " + ms + "ms linear";
+    bar.style.width = "100%";
+  };
+  Player.prototype.stop = function() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    var b = this.root.querySelector('[data-a="play"]');
+    if (b) b.textContent = "▶ 播放";
+    var bar = this.root.querySelector(".prog i");
+    if (bar) {
+      bar.style.transition = "none";
+      bar.style.width = "0";
+    }
+  };
+  Array.prototype.forEach.call(document.querySelectorAll(".media"), function(m) {
+    m.addEventListener("click", function(e) {
+      var t = e.target.getAttribute && e.target.getAttribute("data-tab");
+      if (!t) return;
+      Array.prototype.forEach.call(m.querySelectorAll(".tab"), function(b) {
+        b.setAttribute("aria-selected", b.getAttribute("data-tab") === t ? "true" : "false");
+      });
+      Array.prototype.forEach.call(m.querySelectorAll(".pane"), function(p) {
+        p.hidden = p.getAttribute("data-pane") !== t;
+      });
+      Array.prototype.forEach.call(m.querySelectorAll(".fc-fit"), fitFc);
+      Array.prototype.forEach.call(m.querySelectorAll(".anim .scr"), fitScr);
+    });
+  });
+  if (scrRO) Array.prototype.forEach.call(document.querySelectorAll(".fc-fit"), function(b) {
+    scrRO.observe(b);
+  });
+  var players = Array.prototype.map.call(document.querySelectorAll("[data-anim]"), function(el) {
+    return new Player(el);
+  });
+  var VIEW = "stage";
+  try {
+    if (localStorage.getItem("csaudit-guide-view") === "overview") VIEW = "overview";
+  } catch (e) {
+  }
+  var viewBtns = Array.prototype.slice.call(document.querySelectorAll(".viewbtn"));
+  function setView(v) {
+    VIEW = v;
+    document.body.setAttribute("data-view", v);
+    try {
+      localStorage.setItem("csaudit-guide-view", v);
+    } catch (e) {
+    }
+    viewBtns.forEach(function(b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-view") === v ? "true" : "false");
+    });
+    if (typeof syncOutline === "function" && olLinks) syncOutline();
+    if (v === "stage") {
+      players.forEach(function(p) {
+        p.go(p.i);
+      });
+      renderFlows();
+    }
+  }
+  viewBtns.forEach(function(b) {
+    b.addEventListener("click", function() {
+      setView(b.getAttribute("data-view"));
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+  });
+  var themeBtn = document.getElementById("themebtn");
+  function setTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    themeBtn.textContent = t === "dark" ? "切換淺色" : "切換深色";
+    try {
+      localStorage.setItem("csguide-theme", t);
+    } catch (e) {
+    }
+  }
+  themeBtn.addEventListener("click", function() {
+    setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+  try {
+    var tv = localStorage.getItem("csguide-theme");
+    if (tv === "light" || tv === "dark") setTheme(tv);
+  } catch (e) {
+  }
+  var wide = window.matchMedia("(min-width: 1400px)");
+  var olBtn = document.getElementById("oltoggle");
+  function setOutline(open, remember) {
+    document.body.classList.toggle("ol-open", open);
+    olBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (remember && wide.matches) {
+      try {
+        localStorage.setItem("csguide-outline", open ? "open" : "closed");
+      } catch (e) {
+      }
+    }
+  }
+  function onWide() {
+    var pref = null;
+    try {
+      pref = localStorage.getItem("csguide-outline");
+    } catch (e) {
+    }
+    setOutline(wide.matches && pref !== "closed");
+  }
+  if (wide.addEventListener) wide.addEventListener("change", onWide);
+  else if (wide.addListener) wide.addListener(onWide);
+  olBtn.addEventListener("click", function() {
+    setOutline(!document.body.classList.contains("ol-open"), true);
+  });
+  document.getElementById("olhandle").addEventListener("click", function() {
+    setOutline(true, true);
+  });
+  document.getElementById("olclose").addEventListener("click", function() {
+    setOutline(false, true);
+  });
+  document.getElementById("olbackdrop").addEventListener("click", function() {
+    setOutline(false);
+  });
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape" && !wide.matches) setOutline(false);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".ol-grp > button"), function(b) {
+    b.addEventListener("click", function() {
+      b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") === "true" ? "false" : "true");
+    });
+  });
+  onWide();
+  var olLinks = Array.prototype.slice.call(document.querySelectorAll(".outline a[href^='#']"));
+  var olTargets = olLinks.map(function(a) {
+    return document.getElementById(a.getAttribute("href").slice(1));
+  });
+  function syncOutline() {
+    var cur = -1;
+    if (VIEW === "overview") {
+      cur = olTargets.indexOf(document.getElementById("overview"));
+    } else {
+      var line = document.querySelector(".topbar").offsetHeight + 24, last = -1;
+      for (var i = 0; i < olTargets.length; i++) {
+        var t = olTargets[i];
+        if (!t || !t.getClientRects().length) continue;
+        last = i;
+        if (t.getBoundingClientRect().top <= line) cur = i;
+      }
+      if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 2) cur = last;
+    }
+    olLinks.forEach(function(a, i2) {
+      a.classList.toggle("cur", i2 === cur);
+    });
+  }
+  window.addEventListener("scroll", syncOutline, { passive: true });
+  syncOutline();
+  var topbar = document.querySelector(".topbar");
+  function motion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  }
+  document.addEventListener("click", function(e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var el = document.getElementById(a.getAttribute("href").slice(1));
+    if (!el) return;
+    e.preventDefault();
+    if (!el.getClientRects().length) setView(el.closest(".v-overview") ? "overview" : "stage");
+    var y = el.getBoundingClientRect().top + window.pageYOffset - topbar.offsetHeight - 10;
+    window.scrollTo({ top: Math.max(0, y), behavior: motion() });
+    if (!wide.matches && a.closest(".outline")) setOutline(false);
+  });
+  var toTop = document.getElementById("totop");
+  function syncTop() {
+    toTop.classList.toggle("show", window.pageYOffset > 600);
+  }
+  window.addEventListener("scroll", syncTop, { passive: true });
+  toTop.addEventListener("click", function() {
+    window.scrollTo({ top: 0, behavior: motion() });
+  });
+  syncTop();
+  setView(VIEW);
+})();
+</script>
+</body>
+</html>

@@ -7,6 +7,8 @@ import { visit } from 'unist-util-visit';
  *     ch-flow
  *     ```
  *
+ * (or ```anim ch-flow on one line, followed by a closing fence)
+ *
  * becomes `<div class="anim-block" data-anim="ch-flow"></div>`. The fence body
  * is just the animation id; the animation itself lives in `src/anim/<id>.ts`
  * and is registered in `src/anim/registry.ts`. AnimBlocks.astro (included once
@@ -21,7 +23,9 @@ export default function remarkAnimBlocks() {
   return (tree) => {
     visit(tree, 'code', (node, index, parent) => {
       if (node.lang !== 'anim' || !parent || index === null || index === undefined) return;
-      const id = String(node.value || '').trim();
+      // The id may sit in the body (```anim + newline + id) or on the fence
+      // line itself (```anim id); both forms are accepted.
+      const id = String(node.value || node.meta || '').trim();
       if (!/^[a-z0-9-]+$/.test(id)) {
         throw new Error(`anim block: invalid animation id "${id}"`);
       }

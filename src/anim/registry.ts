@@ -6,7 +6,9 @@ type Mount = (el: HTMLElement) => void;
 
 const loaders: Record<string, () => Promise<{ default: Mount }>> = {
   'ch-flow': () => import('./ch-flow'),
-  'ch-curl': () => import('./ch-curl')
+  'ch-curl': () => import('./ch-curl'),
+  'od-reply': () => import('./od-reply'),
+  'od-incident': () => import('./od-incident')
 };
 
 export async function mountAnim(el: HTMLElement): Promise<void> {

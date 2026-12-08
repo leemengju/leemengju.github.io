@@ -21,8 +21,8 @@ E:\portfolio\
 │
 ├─ src\
 │  ├─ content\            ← 【內容源｜一案一 md】
-│  │  ├─ projects\*.md         ·  中文專案介紹(17 篇)
-│  │  ├─ projects-en\*.md      ·  英文專案介紹(17 篇,slug 同名)
+│  │  ├─ projects\*.md         ·  中文專案介紹(25 篇)
+│  │  ├─ projects-en\*.md      ·  英文專案介紹(25 篇,slug 同名)
 │  │  └─ ../content.config.ts  ·  frontmatter schema(title/role/period/tags/
 │  │                               metrics/order/categories/beforeAfter/timeline)
 │  │
@@ -68,7 +68,8 @@ E:\portfolio\
 │  │  ├─ stepper.ts            ·  共用播放器(上一步/播放/下一步、說明、自動播一次)
 │  │  ├─ registry.ts           ·  動畫 id → 模組(新動畫在這加一行)
 │  │  ├─ anim.css              ·  動畫共用樣式(只在有動畫的頁載入)
-│  │  └─ ch-flow.ts / ch-curl.ts  ·  ClickHouse 頁:資料流、curl_multi 踩坑
+│  │  ├─ ch-flow.ts / ch-curl.ts  ·  ClickHouse 頁:資料流、curl_multi 踩坑
+│  │  └─ od-incident.ts / od-reply.ts · 風管夜間診斷頁:一件事件怎麼跑、回覆的四個版本
 │  │
 │  └─ styles\             ← 【樣式集中地】
 │     ├─ tokens.css            ·  設計 token:顏色(light-dark 雙主題)、陰影、
@@ -90,7 +91,7 @@ E:\portfolio\
 | 某個區塊的排版 | `src/components/HomeSections.astro`(首頁)或 `ProjectArticle.astro`(專案頁) |
 | 章節導覽行為 | `src/components/FloatingNav.astro` |
 | 新增/調整互動特效 | `src/components/effects/`,在 `BaseLayout` 或對應區塊掛載 |
-| 專案頁內文的逐步動畫 | `src/anim/<id>.ts` + `registry.ts` 加一行,md 放 ` ```anim <id> ``` `(remark 外掛 `src/lib/remark-anim-blocks.mjs`) |
+| 專案頁內文的逐步動畫 | `src/anim/<id>.ts` + `registry.ts` 加一行,md 放 ` ```anim ` 區塊,id 寫在下一行或同一行都可以(remark 外掛 `src/lib/remark-anim-blocks.mjs`) |
 | 站台/建置設定 | `astro.config.mjs` |
 
 ## 內容 vs 版型 vs 特效 的分界原則

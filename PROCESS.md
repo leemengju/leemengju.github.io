@@ -68,6 +68,22 @@
 
 ## 進度日誌(新的寫最上面)
 
+### 2026-12-08 — ClickHouse 頁加兩支逐步動畫(資料流、curl_multi 踩坑)
+
+- **新機制:Markdown 裡的 ` ```anim <id> ``` ` 區塊**。`src/lib/remark-anim-blocks.mjs` 在 build 時把它換成
+  `<div class="anim-block" data-anim="<id>">`;`AnimBlocks.astro`(掛在 BaseLayout)偵測到才載入
+  `src/anim/registry.ts`,registry 再只載入該頁用到的動畫。沒有動畫的頁只多一支約 0.4 KB 的偵測腳本。
+- **共用播放器 `src/anim/stepper.ts`**:上一步/播放/下一步、「k / N」、說明文字;第一次捲進畫面自動播一次,
+  捲出畫面暫停;`prefers-reduced-motion` 不自動播、按下一步直接跳到該步結束畫面。手機一樣會動(不看 pointer)。
+- **`ch-flow`**(取代「解法與架構」的 mermaid 靜態圖):SVG + GSAP MotionPathPlugin,資料點沿連線走,五步。
+  寬版左到右、窄版(區塊寬 < 560px)上到下,ResizeObserver 即時切換;窄版字放大,手機上標題約 12px、小字約 10px。
+- **`ch-curl`**(取代「最痛的坑」的 php 片段):三個情境可切換(正式機舊寫法/測試環境舊寫法/正式機修正後),
+  程式碼是實際迴圈的形狀(舊寫法是 do…while),所以「出事點」那句改成「迴圈跑完第一輪就提前退出」(中英)。
+- 新增動畫:寫 `src/anim/<id>.ts`(default export 掛載函式)→ 在 `registry.ts` 加一行 → md 放 ` ```anim <id> ``` `。
+- 驗證:build 綠燈;預覽站逐步跳到每步結束狀態核對畫面元素;資料點離連線最遠 1.8 單位(304 次取樣);
+  中英 × 桌機/手機都沒有文字超框或橫向捲動;安全閘門新檔 0 命中。
+- ⚠ 全 repo 安全閘門會命中 `public/cs-ai/*.html` 的 CSS 顏色 `#909399`(內含 `0939`),是誤判,不是電話。
+
 ### 2026-11-23 — 新增登入紀錄查詢頁(專案數 23→24)
 
 - **新頁 `login-record-funnel`**(zh + en,結構對稱)。使用者指名要開:它是「降低跨部門溝通轉譯成本」這個主張最直接的佐證。

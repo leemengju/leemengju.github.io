@@ -49,29 +49,8 @@ beforeAfterMotion: gsap
 
 資料流與系統邊界:
 
-```mermaid
-flowchart LR
-  subgraph SRC["來源(寫入端)"]
-    D1["單一大型明細表<br/>日均約 14.7 萬筆"]
-    D2["109 張分遊戲日誌表<br/>約 111 GiB"]
-  end
-  subgraph CH["ClickHouse(聚合層)"]
-    MV["Materialized View x2<br/>insert 時預聚合"]
-    MG["合併視圖<br/>新遊戲自動納入"]
-    SY["排程增量同步<br/>浮水印半開區間<br/>exactly-once"]
-    AMT[("聚合表<br/>AggregatingMergeTree")]
-    RAW[("raw 明細")]
-  end
-  subgraph RPT["後台報表(查詢端)"]
-    SPLIT{"查詢區間<br/>是否含今天"}
-    OUT["報表輸出<br/>aggregate state merge"]
-  end
-  D1 -->|insert| MV --> AMT
-  D1 --> RAW
-  D2 --> MG --> SY -->|"半開區間增量"| AMT
-  AMT -->|"過去完整日"| SPLIT
-  RAW -->|"今天(未達浮水印)"| SPLIT
-  SPLIT --> OUT
+```anim
+ch-flow
 ```
 
 - **計分一律走 aggregate state**:`sumMerge` / `uniqCombined64Merge`,各批 partial state 自動 merge。
@@ -114,19 +93,14 @@ flowchart LR
 - **根因**:併發查詢(curl_multi)的驅動迴圈舊條件寫成 `while ($running && $status === CURLM_OK)`,而這個寫法在 **libcurl < 7.20.0** 會爆。
   - **舊版規則(libcurl < 7.20.0)**:遇到「不必等 I/O、可以立刻往下推」的內部步驟(例如連線剛建立、內部狀態轉換)時,`curl_multi_exec` 會回傳 `CURLM_CALL_MULTI_PERFORM`(值 = **-1**,非 0),用意是「馬上再呼叫我一次,別去 select 等」。它**不代表某項成功/完成**,只是要你立刻再 exec 把這一串能立刻做的步驟消化掉;直到碰到要等 socket 才回 `CURLM_OK`。
   - **新版規則(libcurl ≥ 7.20.0)**:內部狀態機重寫(`multi_runsingle`),這些「能立刻做」的步驟改由函式庫自己一口氣做完,對外**永不再回** `CURLM_CALL_MULTI_PERFORM`,永遠只回 `CURLM_OK`(或錯誤)。
-  - **出事點**:舊版第一次 exec 若回 `-1`,`$status === CURLM_OK`(=0) 判 false,外層 `while` 一次都進不去就**提前退出**,transfer 還沒跑完 → 還在飛的 handle 拿到空回應。(注意:`CURLM_OK` ≠ 完成;判完成看 `$running` 歸 0 / `curl_multi_info_read` 讀到 `CURLMSG_DONE`。)
+  - **出事點**:舊版第一次 exec 若回 `-1`,`$status === CURLM_OK`(=0) 判 false,迴圈跑完第一輪就**提前退出**,transfer 還沒跑完 → 還在飛的 handle 拿到空回應。(注意:`CURLM_OK` ≠ 完成;判完成看 `$running` 歸 0 / `curl_multi_info_read` 讀到 `CURLMSG_DONE`。)
 - **為什麼只有正式機**:版本分界正是 **libcurl 7.20.0**。正式機的 libcurl 是 **7.19.7**(< 7.20,觸發此 bug),而本地與測試環境的 libcurl ≥ 7.20,所以怎麼測都正常。
 - **解法**:內層 `do { curl_multi_exec } while ($status === CURLM_CALL_MULTI_PERFORM)` 把它排乾,外層 `curl_multi_select` 回 -1 時 `usleep(1000)` 防 busy-loop,並改用 `curl_multi_info_read` 取真實 CURLcode(`curl_errno` 在 multi 介面下常回 0、不可靠)。同時加「整批全失敗丟例外」避免靜默回一堆 null,並讓程式層對舊版 libcurl 健壯,而不是去動正式機的系統庫。
 
-```php
-// 有問題的寫法:只認一種「繼續」狀態,漏接中繼狀態碼
-while ($running && $status === CURLM_OK) {
-    $status = curl_multi_exec($mh, $running);
-}
-// 修正:先把「請立刻再呼叫我」的中繼步驟排乾,再進入等待 I/O 的迴圈
-do {
-    $status = curl_multi_exec($mh, $running);
-} while ($status === CURLM_CALL_MULTI_PERFORM);
+三種情況對照(可切換):
+
+```anim
+ch-curl
 ```
 
 ## 關鍵取捨

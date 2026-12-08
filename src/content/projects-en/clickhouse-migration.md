@@ -49,29 +49,8 @@ Split by the source shape of each sub-report:
 
 Data flow and system boundaries:
 
-```mermaid
-flowchart LR
-  subgraph SRC["Sources (write side)"]
-    D1["One large detail table<br/>~147K rows/day"]
-    D2["109 per-game log tables<br/>~111 GiB"]
-  end
-  subgraph CH["ClickHouse (aggregation layer)"]
-    MV["Materialized View x2<br/>pre-aggregate on insert"]
-    MG["Merge view<br/>new games auto-included"]
-    SY["Scheduled incremental sync<br/>watermark half-open interval<br/>exactly-once"]
-    AMT[("Aggregate table<br/>AggregatingMergeTree")]
-    RAW[("Raw detail")]
-  end
-  subgraph RPT["Back-office report (read side)"]
-    SPLIT{"Does the range<br/>include today?"}
-    OUT["Report output<br/>aggregate state merge"]
-  end
-  D1 -->|insert| MV --> AMT
-  D1 --> RAW
-  D2 --> MG --> SY -->|"half-open increment"| AMT
-  AMT -->|"past complete days"| SPLIT
-  RAW -->|"today (past watermark)"| SPLIT
-  SPLIT --> OUT
+```anim
+ch-flow
 ```
 
 - **Scoring always runs through aggregate state** — `sumMerge` / `uniqCombined64Merge`, with each batch's partial state merging automatically.
@@ -114,19 +93,14 @@ flowchart LR
 - **Root cause**: the concurrent-query (curl_multi) driver loop's condition was written as `while ($running && $status === CURLM_OK)`, which breaks on **libcurl < 7.20.0**.
   - **Behavior on libcurl < 7.20.0**: whenever an internal step can proceed immediately without waiting on I/O (e.g. a connection just established, an internal state transition), `curl_multi_exec` returns `CURLM_CALL_MULTI_PERFORM` (value **-1**, not 0), meaning "call me again right away, don't go wait on select." It does **not** mean something succeeded or finished — it just means keep exec-ing through the steps that can proceed immediately, until a step needs to wait on a socket, at which point it returns `CURLM_OK`.
   - **Behavior on libcurl ≥ 7.20.0**: the internal state machine was rewritten (`multi_runsingle`) so the library itself runs through all the "can proceed immediately" steps in one go, and externally **never returns** `CURLM_CALL_MULTI_PERFORM` again — only ever `CURLM_OK` (or an error).
-  - **Where it broke**: on the older version, if the first `exec` call returned `-1`, `$status === CURLM_OK` (0) evaluated false, so the outer `while` never entered even once and exited early — the transfer hadn't finished, so the still-in-flight handle returned an empty response. (Note: `CURLM_OK` ≠ done; completion is judged by `$running` reaching 0 / `curl_multi_info_read` returning `CURLMSG_DONE`.)
+  - **Where it broke**: on the older version, if the first `exec` call returned `-1`, `$status === CURLM_OK` (0) evaluated false, so the loop exited early, right after its first pass — the transfer hadn't finished, so the still-in-flight handle returned an empty response. (Note: `CURLM_OK` ≠ done; completion is judged by `$running` reaching 0 / `curl_multi_info_read` returning `CURLMSG_DONE`.)
 - **Why only production**: the boundary is exactly **libcurl 7.20.0**. Production ran libcurl **7.19.7** (< 7.20, triggering the bug), while local and the test environment ran libcurl ≥ 7.20 — so it tested clean everywhere else.
 - **Fix**: drain the intermediate steps first with `do { curl_multi_exec } while ($status === CURLM_CALL_MULTI_PERFORM)`; when the outer `curl_multi_select` returns -1, add `usleep(1000)` to prevent a busy-loop; and read the real CURLcode via `curl_multi_info_read` (`curl_errno` under the multi interface often unreliably returns 0). Also added "throw if the whole batch fails" to avoid silently returning a pile of nulls, and made the code robust to the older libcurl version rather than touching the production system library.
 
-```php
-// Problematic: only recognizes one "keep going" status, misses the intermediate one
-while ($running && $status === CURLM_OK) {
-    $status = curl_multi_exec($mh, $running);
-}
-// Fixed: drain the "call me again right away" steps first, then wait on I/O
-do {
-    $status = curl_multi_exec($mh, $running);
-} while ($status === CURLM_CALL_MULTI_PERFORM);
+Three cases side by side (switchable):
+
+```anim
+ch-curl
 ```
 
 ## Key Trade-offs

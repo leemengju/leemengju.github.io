@@ -1,0 +1,34 @@
+import { visit } from 'unist-util-visit';
+
+/**
+ * Remark plugin: turns an ```anim fence into an empty animation placeholder.
+ *
+ *     ```anim
+ *     ch-flow
+ *     ```
+ *
+ * becomes `<div class="anim-block" data-anim="ch-flow"></div>`. The fence body
+ * is just the animation id; the animation itself lives in `src/anim/<id>.ts`
+ * and is registered in `src/anim/registry.ts`. AnimBlocks.astro (included once
+ * in BaseLayout) finds the placeholders and dynamically imports only the
+ * animations a page actually uses, so pages without one load no extra JS.
+ *
+ * This runs as a REMARK plugin (before Shiki) on purpose: by the time rehype
+ * plugins run, Shiki has already turned the fence into highlighted spans and an
+ * unknown language like "anim" may have been rewritten to plaintext.
+ */
+export default function remarkAnimBlocks() {
+  return (tree) => {
+    visit(tree, 'code', (node, index, parent) => {
+      if (node.lang !== 'anim' || !parent || index === null || index === undefined) return;
+      const id = String(node.value || '').trim();
+      if (!/^[a-z0-9-]+$/.test(id)) {
+        throw new Error(`anim block: invalid animation id "${id}"`);
+      }
+      parent.children[index] = {
+        type: 'html',
+        value: `<div class="anim-block" data-anim="${id}"></div>`
+      };
+    });
+  };
+}

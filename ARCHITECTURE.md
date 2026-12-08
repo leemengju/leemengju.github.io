@@ -54,6 +54,7 @@ E:\portfolio\
 │  │  │                        ·  內容驅動的視覺語彙(由 frontmatter / md 觸發)
 │  │  ├─ StatsBand.tsx         ·  About 數據輪播 React 島
 │  │  ├─ BackToTop / RevealScript
+│  │  ├─ AnimBlocks.astro      ·  偵測 md 裡的 ```anim 區塊,動態載入 src/anim/ 的動畫
 │  │  └─ effects\             ← 【特效島】從 effectsForProtfolio 移植的互動特效
 │  │        │                    (React 島,client:visible;各自獨立、可單獨關閉、
 │  │        │                     都顧 prefers-reduced-motion + 觸控降級)
@@ -62,6 +63,12 @@ E:\portfolio\
 │  │        ├─ LetterSwapTitle.tsx  ·  各 section h2 hover 逐字翻轉
 │  │        ├─ SmokyText.tsx        ·  Contact 署名捲入視窗煙霧浮現
 │  │        └─ ChapterRail.tsx      ·  桌機右側放大鏡章節導覽軌
+│  │
+│  ├─ anim\               ← 【專案頁逐步動畫】md 寫 ```anim <id>``` 觸發
+│  │  ├─ stepper.ts            ·  共用播放器(上一步/播放/下一步、說明、自動播一次)
+│  │  ├─ registry.ts           ·  動畫 id → 模組(新動畫在這加一行)
+│  │  ├─ anim.css              ·  動畫共用樣式(只在有動畫的頁載入)
+│  │  └─ ch-flow.ts / ch-curl.ts  ·  ClickHouse 頁:資料流、curl_multi 踩坑
 │  │
 │  └─ styles\             ← 【樣式集中地】
 │     ├─ tokens.css            ·  設計 token:顏色(light-dark 雙主題)、陰影、
@@ -83,6 +90,7 @@ E:\portfolio\
 | 某個區塊的排版 | `src/components/HomeSections.astro`(首頁)或 `ProjectArticle.astro`(專案頁) |
 | 章節導覽行為 | `src/components/FloatingNav.astro` |
 | 新增/調整互動特效 | `src/components/effects/`,在 `BaseLayout` 或對應區塊掛載 |
+| 專案頁內文的逐步動畫 | `src/anim/<id>.ts` + `registry.ts` 加一行,md 放 ` ```anim <id> ``` `(remark 外掛 `src/lib/remark-anim-blocks.mjs`) |
 | 站台/建置設定 | `astro.config.mjs` |
 
 ## 內容 vs 版型 vs 特效 的分界原則

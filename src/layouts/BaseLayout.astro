@@ -2,6 +2,7 @@
 import '../styles/tokens.css';
 import '../styles/code-blocks.css';
 import DiagramBlock from '../components/DiagramBlock.astro';
+import AnimBlocks from '../components/AnimBlocks.astro';
 import RevealScript from '../components/RevealScript.astro';
 import BackToTop from '../components/BackToTop.astro';
 import ThemeVariantSwitch from '../components/ThemeVariantSwitch.astro';
@@ -59,6 +60,7 @@ const altLangAttr = strings[locale === 'en' ? 'zh' : 'en'].langAttr;
     <footer class="site-footer">© LanceLee Portfolio. All rights reserved.</footer>
     <RevealScript />
     <DiagramBlock />
+    <AnimBlocks />
     <BackToTop />
   </body>
 </html>

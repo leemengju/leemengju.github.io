@@ -1,0 +1,20 @@
+---
+/**
+ * Client-side mounter for step-through animations. Project markdown marks a
+ * spot with an ```anim fence; `remark-anim-blocks.mjs` turns it into
+ * `<div class="anim-block" data-anim="<id>">`. Dropped once per page (in
+ * BaseLayout), this script imports the registry only when such a placeholder
+ * exists, and the registry in turn imports only the animations on the page —
+ * so pages without animations pay zero extra JS (same idea as DiagramBlock).
+ */
+---
+
+<script>
+  const blocks = document.querySelectorAll<HTMLElement>('.anim-block[data-anim]');
+  if (blocks.length > 0) {
+    const { mountAnim } = await import('../anim/registry');
+    blocks.forEach((el) => {
+      mountAnim(el);
+    });
+  }
+</script>
